@@ -1,0 +1,848 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LifeFix AI – Identify • Report • Resolve</title><style>:root{--b:#0b5ed7;--bd:#083f94;--c:#e0f7fa;--c2:#b2ebf2;--t:#12263f;--g:#5b6b80;--w:#fff;--r:16px}
+*{box-sizing:border-box}body{margin:0;font:17px/1.5 system-ui,Segoe UI,sans-serif;color:var(--t);background:linear-gradient(#f3fcfe,#fff)}
+.top{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 18px;background:var(--b);color:#fff}
+.logo{color:#fff;font-size:1.4rem;text-decoration:none;font-weight:600}.logo b{color:#7ff0ff}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}nav a{color:#fff;text-decoration:none;padding:8px 12px;border-radius:10px}nav a:hover,nav a.on{background:#ffffff30}
+.tools button{background:#ffffff25;border:0;color:#fff;border-radius:10px;padding:8px 12px;font-size:1rem;cursor:pointer;margin-left:4px}#bc{background:#ff4d4f;border-radius:9px;padding:0 6px;font-size:.75rem;margin-left:3px}#bc:empty{display:none}
+main{max-width:1100px;margin:auto;padding:20px 16px 60px}footer{text-align:center;color:var(--g);font-size:.85rem;padding:20px}
+.hero{background:linear-gradient(135deg,var(--b),#18a5c9);color:#fff;border-radius:24px;padding:40px 28px;margin-bottom:22px}.hero h1{margin:6px 0;font-size:clamp(1.7rem,5vw,2.8rem)}
+.pill{background:#ffffff30;border-radius:20px;padding:4px 12px;font-size:.85rem}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+.card{background:var(--w);border:1px solid var(--c2);border-radius:var(--r);padding:18px;box-shadow:0 4px 14px #0b5ed712}.card h3{margin:.2em 0}
+.stat{text-align:center}.stat b{display:block;font-size:2.2rem;color:var(--b)}.ic{font-size:2rem}
+.btn{display:inline-block;background:var(--b);color:#fff;border:0;border-radius:12px;padding:12px 20px;font-size:1rem;cursor:pointer;text-decoration:none;margin:3px}.btn:hover{background:var(--bd)}
+.btn.alt{background:var(--c);color:var(--bd);border:1px solid var(--c2)}.btn.w{background:#fff;color:var(--bd)}
+input,select,textarea{width:100%;padding:12px;border:2px solid var(--c2);border-radius:12px;font:inherit;margin:4px 0 12px;background:#fff}input:focus,textarea:focus,select:focus{outline:0;border-color:var(--b)}
+label{font-weight:600}.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:.8rem;font-weight:600;background:var(--c);color:var(--bd)}
+.High{background:#ffe1e1;color:#b3261e}.Medium{background:#fff1cc;color:#8a5a00}.Low{background:#dff7e4;color:#1b6e36}
+.ai{background:var(--c);border:2px dashed #18a5c9;border-radius:12px;padding:12px;margin:10px 0}.warn{background:#fff8e1;border-left:4px solid #f5a623;padding:10px;border-radius:8px;font-size:.9rem}
+.steps{display:flex;gap:6px;margin:14px 0}.steps div{flex:1;text-align:center;padding:10px 4px;border-radius:10px;background:#eef2f6;color:var(--g);font-size:.85rem}.steps .done{background:var(--b);color:#fff}
+.tl{border-left:3px solid var(--c2);margin-left:8px;padding-left:16px}.tl p{margin:0 0 12px}
+.bar{background:#eef2f6;border-radius:8px;height:22px;margin:4px 0 10px}.bar i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,var(--b),#18c7e0)}
+canvas{width:100%;border-radius:14px;background:#e8f4f8}table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--c2);text-align:left;font-size:.95rem}
+.notif{position:fixed;right:12px;top:62px;width:min(340px,94vw);max-height:60vh;overflow:auto;background:#fff;border-radius:14px;box-shadow:0 10px 30px #0004;z-index:20;padding:12px}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--bd);color:#fff;padding:12px 20px;border-radius:12px;display:none;z-index:30}
+a.row{display:block;color:inherit;text-decoration:none}@media(max-width:600px){body{font-size:16px}.top{padding:8px}}
+.dl-ok{background:#dff7e4;color:#1b6e36}.dl-soon{background:#fff1cc;color:#8a5a00}.dl-over{background:#ffe1e1;color:#b3261e;animation:pu 1.6s infinite}@keyframes pu{50%{opacity:.6}}
+.ba{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ba img{width:100%;border-radius:12px}
+nav a{padding:8px 10px}
+.Critical{background:#5c0a0a;color:#fff}
+.mgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(135px,1fr))}
+.mc{font:inherit;text-align:left;background:#fff;border:1px solid var(--c2);border-left:6px solid #cfd8dc;border-radius:12px;padding:10px;cursor:pointer;color:var(--t);min-height:80px}
+.mc.lvHigh,.al.lvHigh{border-left-color:#d93025}.mc.lvMedium,.al.lvMedium{border-left-color:#f5a623}.mc.lvLow,.al.lvLow{border-left-color:#2e9e55}
+.mc.lvHigh{background:#fff6f5}.mc.lvMedium{background:#fffaf0}.mc.lvLow{background:#f4fbf6}
+.mc.now{box-shadow:0 0 0 3px #7ff0ff}.mc.sel{outline:3px solid var(--b)}.mc span{font-size:1.4rem;margin-right:3px}
+.al{border-left:6px solid #cfd8dc}ul.tips{margin:.3em 0 .6em;padding-left:1.2em}
+.chip{display:inline-block;background:var(--c);border-radius:14px;padding:2px 10px;margin:2px;font-size:.85rem}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:0 4px 0 10px;vertical-align:middle}
+.demo{background:#fff1cc;color:#8a5a00}
+.impbox .hd{display:flex;gap:14px;align-items:center;margin-bottom:8px}.impbox .hd>div:last-child{flex:1}
+.score{width:88px;height:88px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;line-height:1;flex:none}
+.score b{font-size:2rem}.score span{font-size:.75rem}
+.vcard .bar{height:14px}.row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1;min-width:140px}
+@media(max-width:600px){nav a{padding:6px 8px;font-size:.92rem}.impbox .hd{flex-direction:column;align-items:flex-start}}
+/* ===== v4 theme: clean civic-tech (light blue + white, navy headings, teal actions) ===== */
+:root{--b:#0e7490;--bd:#0a5568;--c:#eaf5fc;--c2:#d3e5f3;--t:#1c2e44;--g:#586a7e;--nv:#0b2545;--ok:#1f7a4d;--okb:#e1f4e9;--wn:#b45309;--wnb:#fff0dc;--er:#b42318;--erb:#fde8e6}
+body{background:linear-gradient(180deg,#e3f0fb 0%,#f1f8fe 40%,#fbfdff 100%) fixed;color:var(--t);min-height:100vh}
+h1,h2,h3,h4{color:var(--nv);line-height:1.25}
+.top{background:linear-gradient(90deg,#0b2545,#0b4f7c 55%,#0e7490);box-shadow:0 2px 12px #0b254533}
+.logo b{color:#6be3f2}
+.hero{background:linear-gradient(135deg,#0b3a66,#0e7490);box-shadow:0 8px 24px #0b254526}.hero h1,.hero p{color:#fff}
+.card{background:#fff;border:1px solid var(--c2);box-shadow:0 2px 10px #0b254512}
+.stat b{color:var(--b)}
+.btn{background:var(--b)}.btn:hover{background:var(--bd)}
+.btn.alt{background:#fff;color:var(--bd);border:1px solid #9cc7dc}.btn.alt:hover{background:var(--c)}
+.btn.w{background:#fff;color:var(--nv)}.hero .btn.alt{background:#ffffff26;color:#fff;border-color:#ffffff66}
+input:focus,textarea:focus,select:focus{border-color:var(--b);box-shadow:0 0 0 3px #0e749033}
+input,select,textarea{border-color:var(--c2)}
+.badge{background:var(--c);color:var(--bd)}
+.High{background:var(--erb);color:var(--er)}.Medium{background:var(--wnb);color:var(--wn)}.Low{background:var(--okb);color:var(--ok)}
+.Critical{background:#7a1010;color:#fff}
+.st-Resolved,.st-Verified,.st-Completed{background:var(--okb);color:var(--ok)}
+.st-Pending,.st-VerificationPending,.st-Full{background:var(--wnb);color:var(--wn)}
+.st-Assigned,.st-InProgress{background:#dbeafe;color:#1e4f9c}
+.st-Reopened,.st-Cancelled{background:var(--erb);color:var(--er)}
+.dl-ok{background:var(--okb);color:var(--ok)}.dl-soon{background:var(--wnb);color:var(--wn)}.dl-over{background:var(--erb);color:var(--er)}
+.steps .done{background:var(--b)}.bar i{background:linear-gradient(90deg,#0e7490,#38bdf8)}
+.ai{background:var(--c);border-color:#7fb8d4}.warn{background:#fff7e6;border-left-color:#f59e0b;color:#4a3410}
+th{color:var(--nv);background:var(--c)}tr:hover td{background:#f7fbff}
+.notif{border:1px solid var(--c2)}a{color:#0b5f86}.card a.row,.hero a,.top a,.btn{color:inherit}.btn{color:#fff}.btn.alt{color:var(--bd)}.btn.w{color:var(--nv)}.hero .btn.alt{color:#fff}
+.mc.lvHigh,.al.lvHigh{border-left-color:var(--er)}.mc.lvMedium,.al.lvMedium{border-left-color:#f59e0b}.mc.lvLow,.al.lvLow{border-left-color:#2e9e6a}
+.mc.lvHigh{background:#fff7f6}.mc.lvMedium{background:#fffaf1}.mc.lvLow{background:#f3fbf7}
+.tools .langsw{display:inline-flex;border:1px solid #ffffff66;border-radius:10px;overflow:hidden;margin-left:6px;vertical-align:middle}
+.tools .langsw button{margin:0;border-radius:0;background:transparent;padding:8px 12px;font-weight:600}
+.tools .langsw button.on{background:#fff;color:var(--nv)}
+footer{color:var(--g)}
+@media(max-width:700px){.top{gap:6px}nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}nav a{white-space:nowrap}.hero{padding:26px 18px}main{padding:14px 10px 50px}.tools{margin-left:auto}}
+@media(max-width:380px){.logo{font-size:1.15rem}.tools button{padding:6px 8px}}
+</style></head><body>
+<header class="top"><a href="#/" class="logo">🛠️ LifeFix <b>AI</b></a>
+<nav id="nav"></nav>
+<div class="tools"><button id="bell" title="Notifications" onclick="toggleN()">🔔<span id="bc"></span></button>
+<span class="langsw" data-notr role="group" aria-label="Language"><button id="lEn" onclick="setLang('en')">English</button><button id="lTa" onclick="setLang('ta')">தமிழ்</button></span></div></header>
+<div id="notif" class="notif" hidden></div><main id="app"></main><div id="toast"></div>
+<footer>LifeFix AI • Hackathon prototype • Demo data is stored only in your browser • AI outputs are suggestions – staff verify every report</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>// OPTIONAL: paste your Supabase project values to enable real login. Leave empty for DEMO mode.
+window.LIFEFIX_CONFIG = { SUPABASE_URL: "", SUPABASE_ANON_KEY: "" };
+</script><script>const T={en:{home:"Home",dash:"Dashboard",report:"Report",mine:"My Complaints",admin:"Admin",stats:"Analytics",login:"Login",logout:"Logout",
+tag:"Identify • Report • Resolve",hero:"Fix everyday problems in your community",sub:"Report by text or photo. Track every step until it is resolved.",
+start:"Report a Problem",submit:"Submit Complaint",pending:"Pending",assigned:"Assigned",progress:"In Progress",resolved:"Resolved"},
+ta:{home:"முகப்பு",dash:"டாஷ்போர்டு",report:"புகார்",mine:"என் புகார்கள்",admin:"நிர்வாகி",stats:"பகுப்பாய்வு",login:"உள்நுழை",logout:"வெளியேறு",
+tag:"கண்டறி • புகாரளி • தீர்வு",hero:"உங்கள் பகுதியின் பிரச்சினைகளை சரிசெய்வோம்",sub:"எழுத்து அல்லது படம் மூலம் புகாரளியுங்கள். தீர்வு வரை கண்காணியுங்கள்.",
+start:"புகார் அளிக்க",submit:"புகாரை சமர்ப்பி",pending:"நிலுவையில்",assigned:"ஒதுக்கப்பட்டது",progress:"நடைபெறுகிறது",resolved:"தீர்க்கப்பட்டது"}};
+const STATUS=["Pending","Assigned","In Progress","Resolved"],SKEY=["pending","assigned","progress","resolved"];
+const CATS={"Water Leakage":{i:"💧",k:["water","leak","pipe","tap","நீர்","தண்ணீர்","கசிவு","குழாய்"],p:"High"},
+"Garbage Overflow":{i:"🗑️",k:["garbage","waste","trash","dustbin","smell","குப்பை"],p:"Medium"},
+"Damaged Road":{i:"🕳️",k:["road","pothole","crack","bridge","சாலை","குழி"],p:"High"},
+"Broken Streetlight":{i:"💡",k:["light","lamp","dark","streetlight","விளக்கு","இருட்டு"],p:"Medium"},
+"Sanitation / Drainage":{i:"🚽",k:["toilet","drain","sewage","overflow","கழிவு","கழிவறை","சாக்கடை"],p:"High"},
+"Other":{i:"📌",k:[],p:"Low"}};
+const AREAS={"T. Nagar":[13.0418,80.2341],"Adyar":[13.0012,80.2565],"Anna Nagar":[13.085,80.2101],"Velachery":[12.9815,80.218],"Tambaram":[12.9249,80.1],"Guindy":[13.0067,80.2206]};
+const d=n=>new Date(Date.now()-n*864e5).toISOString();
+const SAMPLE=[
+["Pipe burst near bus stop","Water is leaking from main pipe and flooding the road","Water Leakage","High","In Progress","T. Nagar",1],
+["Garbage not collected for 4 days","Overflowing dustbin near market, bad smell","Garbage Overflow","Medium","Pending","Adyar",0],
+["Large pothole on main road","Dangerous for two-wheelers, senior citizens fear crossing","Damaged Road","High","Assigned","Anna Nagar",2],
+["Streetlight not working","Whole lane dark at night, shopkeepers worried","Broken Streetlight","Medium","Resolved","Velachery",6],
+["Drain overflow","Sewage on the street near shops","Sanitation / Drainage","High","Pending","Tambaram",1],
+["Another pothole near signal","Road cracked after rain","Damaged Road","Medium","In Progress","Guindy",3],
+["Garbage heap beside park","Waste thrown beside children's park","Garbage Overflow","Medium","Assigned","T. Nagar",2],
+["Water leakage in lane 4","Tap line leaking for two days","Water Leakage","Medium","Pending","Adyar",1]];
+function seed(){return SAMPLE.map((s,i)=>{const a=AREAS[s[5]],j=()=>(Math.random()-.5)*.008;const h=[{s:"Pending",d:d(s[6]+1)}];
+STATUS.slice(1,STATUS.indexOf(s[4])+1).forEach((x,n)=>h.push({s:x,d:d(Math.max(s[6]-n,0))}));
+return{id:"LF-"+(1001+i),title:s[0],desc:s[1],cat:s[2],pri:s[3],status:s[4],area:s[5],lat:a[0]+j(),lng:a[1]+j(),user:"demo@lifefix.demo",date:d(s[6]+1),history:h,dups:0}})}
+
+const DEPTS={"Water Leakage":"Water Supply Department","Garbage Overflow":"Sanitation Department","Damaged Road":"Road Maintenance Department","Broken Streetlight":"Electricity Department","Sanitation / Drainage":"Drainage Department","Other":"General Administration Department"},DLIST=[...new Set(Object.values(DEPTS))];
+Object.assign(T.en,{audit:"Audit Log",dept:"Departments",deadline:"Deadline Tracker",escal:"Escalation",verif:"Before & After Verification"});
+Object.assign(T.ta,{audit:"தணிக்கைப் பதிவு",dept:"துறைகள்",deadline:"காலக்கெடு கண்காணிப்பு",escal:"உயர்மட்ட அனுப்புதல்",verif:"முன் & பின் சரிபார்ப்பு"});
+</script><script>const $=s=>document.querySelector(s),LS=(k,v)=>v===undefined?JSON.parse(localStorage.getItem(k)||"null"):localStorage.setItem(k,JSON.stringify(v));
+let lang=LS("lf_lang")||"en",C=LS("lf_c")||(LS("lf_c",seed()),LS("lf_c")),U=LS("lf_u"),N=LS("lf_n")||[],draft={};
+const cfg=window.LIFEFIX_CONFIG,SB=(cfg.SUPABASE_URL&&window.supabase)?supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+const t=k=>T[lang][k]||k,save=()=>{try{LS("lf_c",C)}catch(e){toast("Storage full – use smaller photos")}},fd=s=>new Date(s).toLocaleString(lang==="ta"?"ta-IN":[], {dateStyle:"medium",timeStyle:"short"});
+const toast=m=>{const e=$("#toast");e.textContent=tx(m);e.style.display="block";setTimeout(()=>e.style.display="none",2800)};
+const notify=(m,u)=>{N.unshift({m,u,d:new Date().toISOString()});LS("lf_n",N);bell()};
+const bell=()=>{const n=N.filter(x=>!U||x.u===U.email||U.role==="admin").length;$("#bc").textContent=n||""};
+function toggleN(){const e=$("#notif");e.hidden=!e.hidden;const mine=N.filter(x=>U&&(x.u===U.email||U.role==="admin"));
+e.innerHTML=`<b>🔔 In-app notifications</b><br><small>(Demo: stored in this browser, not SMS/push)</small>`+(mine.length?mine.map(x=>`<p>${x.m}<br><small>${fd(x.d)}</small></p>`).join(""):"<p>No notifications yet.</p>")}
+function nav(){const l=[["#/",t("home")],["#/dash",t("dash")],["#/report",t("report")],["#/mine",t("mine")],["#/seasons",t("seasons")],["#/volunteer",t("volunteer")],["#/impact",t("impact")]];
+if(U&&U.role==="admin")l.push(["#/admin",t("admin")],["#/audit",t("audit")],["#/stats",t("stats")]);else l.push(["#/stats",t("stats")]);
+$("#nav").innerHTML=l.map(x=>`<a href="${x[0]}" class="${location.hash===x[0]?"on":""}">${x[1]}</a>`).join("")+(U?`<a href="#" onclick="logout();return false">${t("logout")} (${U.name})</a>`:`<a href="#/login">${t("login")}</a>`)}
+function logout(){U=null;LS("lf_u",null);SB&&SB.auth.signOut();nav();location.hash="#/";bell()}
+const badge=s=>`<span class="badge st-${String(s).replace(/\W+/g,"")}">${s}</span>`,pri=p=>`<span class="badge ${p}">${p}</span>`;
+const row=c=>`<a class="row card" href="#/c/${c.id}"><span class="ic">${CATS[c.cat].i}</span> <b>${c.title}</b> ${pri(c.pri)} ${badge(c.status)}<br><small>${c.id} • 📍${c.area} • 🏢${c.dept} • ${fd(c.date)}</small><br>${dlBadge(c)} ${impBadge(c)}</a>`;
+const steps=s=>`<div class="steps">${STATUS.map((x,i)=>`<div class="${i<=STATUS.indexOf(s)?"done":""}">${["⏳","👷","🔧","✅"][i]}<br>${x}</div>`).join("")}</div>`;
+// ---------- demo "AI" (keyword rules, clearly labelled) ----------
+function analyse(text){const l=text.toLowerCase();let best="Other",sc=0;for(const[n,o]of Object.entries(CATS)){const s=o.k.filter(k=>l.includes(k)).length;if(s>sc){sc=s;best=n}}
+let p=CATS[best].p;if(/urgent|danger|accident|child|senior|fire|ஆபத்து/.test(l))p="High";return{cat:best,pri:p,conf:sc?Math.min(60+sc*15,95):40}}
+function dupes(cat,area,lat,lng){return C.filter(c=>c.status!=="Resolved"&&c.cat===cat&&(c.area===area||(lat&&Math.hypot(c.lat-lat,c.lng-lng)<.004)))}
+// ---------- routing ----------
+function route(){const h=location.hash||"#/",p=h.split("/");nav();window.scrollTo(0,0);const need=["report","mine","dash","admin","audit"];
+if(need.includes(p[1])&&!U){toast("Please login first");return location.hash="#/login"}
+if((p[1]==="admin"||p[1]==="audit")&&U.role!=="admin"){toast("Admin only");return location.hash="#/dash"}
+({"":home,"login":login,"dash":dash,"report":report,"mine":mine,"c":()=>detail(p[2]),"admin":admin,"stats":stats,"audit":auditView,"seasons":seasonsView,"volunteer":volView,"impact":impactView}[p[1]]||home)()}
+function home(){const r=C.filter(c=>c.status==="Resolved").length;$("#app").innerHTML=`<section class="hero"><span class="pill">${t("tag")}</span><h1>${t("hero")}</h1><p>${t("sub")}</p>
+<a class="btn w" href="#/report">📸 ${t("start")}</a><a class="btn alt" href="#/stats">🗺️ Heatmap</a></section>
+<div class="grid"><div class="card stat"><b>${C.length}</b>Total reports</div><div class="card stat"><b>${r}</b>Resolved</div><div class="card stat"><b>${C.filter(c=>c.pri==="High"&&c.status!=="Resolved").length}</b>High priority open</div></div>
+<h2>Built for everyone</h2><div class="grid">${[["🎓","Students"],["🏠","Residents"],["👷","Workers"],["🏪","Shopkeepers"],["🧓","Senior citizens"],["🌐","General public"]].map(x=>`<div class="card stat"><span class="ic">${x[0]}</span><br>${x[1]}</div>`).join("")}</div>
+<h2>How it works</h2><div class="grid">${[["📝","Report","Text and photo with GPS location"],["🧠","Analyse","Suggested category, priority, duplicates"],["👷","Assign","Admin reviews and assigns staff"],["📍","Track","Pending → Assigned → In Progress → Resolved"]].map(x=>`<div class="card"><span class="ic">${x[0]}</span><h3>${x[1]}</h3>${x[2]}</div>`).join("")}</div>`}
+function login(){$("#app").innerHTML=`<div class="card" style="max-width:440px;margin:auto"><h2>🔐 Login / Sign up</h2>
+<div class="warn">${SB?"Supabase connected.":"DEMO mode (no Supabase configured): accounts are saved only in this browser."}<br>Demo admin: <b>admin@lifefix.demo</b> / <b>admin123</b></div><br>
+<label>Name (sign up only)</label><input id="n"><label>Email</label><input id="e" type="email"><label>Password</label><input id="p" type="password">
+<label>I am a</label><select id="ro">${["Student","Resident","Worker","Shopkeeper","Senior citizen","General public"].map(x=>`<option>${x}</option>`).join("")}</select>
+<button class="btn" onclick="auth(0)">Login</button><button class="btn alt" onclick="auth(1)">Sign up</button></div>`}
+async function auth(su){const e=$("#e").value.trim(),p=$("#p").value,n=$("#n").value.trim()||e.split("@")[0];if(!e||p.length<6)return toast("Enter email and a 6+ character password");
+if(SB){const r=su?await SB.auth.signUp({email:e,password:p,options:{data:{name:n}}}):await SB.auth.signInWithPassword({email:e,password:p});if(r.error)return toast(r.error.message);
+U={email:e,name:n,role:"user"}}else{const us=LS("lf_users")||[{email:"admin@lifefix.demo",password:"admin123",name:"Admin",role:"admin"}];
+if(su){if(us.find(x=>x.email===e))return toast("Account exists");us.push({email:e,password:p,name:n,role:"user",type:$("#ro").value});LS("lf_users",us)}
+const f=us.find(x=>x.email===e&&x.password===p);if(!f)return toast("Wrong email or password");U={email:f.email,name:f.name,role:f.role}}
+LS("lf_u",U);toast("Welcome, "+U.name);location.hash=U.role==="admin"?"#/admin":"#/dash"}
+function dash(){const m=C.filter(c=>c.user===U.email);$("#app").innerHTML=`<h2>👋 Hello, ${U.name}</h2><div class="grid">
+<div class="card stat"><b>${m.length}</b>My reports</div><div class="card stat"><b>${m.filter(c=>c.status==="Resolved").length}</b>Resolved</div>
+<a class="btn" href="#/report" style="padding:34px;text-align:center;font-size:1.2rem">➕ ${t("start")}</a></div>${userCards()}<h3>Recent community reports</h3><div class="grid two">${C.slice(-6).reverse().map(row).join("")}</div>`}
+function mine(){const m=C.filter(c=>c.user===U.email);$("#app").innerHTML=`<h2>📋 ${t("mine")}</h2><div class="grid two">${m.length?m.map(row).join(""):`<p>No complaints yet. <a href="#/report">Report one</a>.</p>`}</div>`}
+// ---------- report ----------
+function report(){draft={lat:null,lng:null,photo:null};$("#app").innerHTML=`<div class="card"><h2>📝 ${t("report")}</h2>
+<label>Describe the problem (English or தமிழ்)</label><textarea id="d" rows="4" placeholder="e.g. Water is leaking near the bus stop / சாலையில் பெரிய குழி உள்ளது"></textarea>
+
+<br><br><label>📷 Photo</label><input type="file" id="ph" accept="image/*" onchange="photo(this)"><div id="pv"></div>
+<label>📍 Location</label><select id="ar" onchange="draft.lat=null">${Object.keys(AREAS).map(a=>`<option>${a}</option>`).join("")}</select>
+<button class="btn alt" onclick="gps()">📡 Use my GPS</button> <small id="gs"></small><br><br>
+${impCard()}<button class="btn alt" onclick="runAI()">🧠 Analyse (demo AI)</button><div id="ai"></div>
+<button class="btn" onclick="submitC()">${t("submit")}</button></div>`}
+function shrink(f,cb){const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,800/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=im.width*k;cv.height=im.height*k;cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);cb(cv.toDataURL("image/jpeg",.7))};im.src=r.result};r.readAsDataURL(f)}
+function photo(i){const f=i.files[0];if(!f)return;shrink(f,d=>{draft.photo=d;draft.pname=f.name;$("#pv").innerHTML=`<img src="${d}" style="max-width:220px;border-radius:12px">`;runAI()})}
+function gps(){navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>{draft.lat=p.coords.latitude;draft.lng=p.coords.longitude;$("#gs").textContent=`✔ ${draft.lat.toFixed(4)}, ${draft.lng.toFixed(4)}`},()=>toast("Location denied – pick an area")):toast("GPS unavailable")}
+function runAI(){const txt=($("#d").value+" "+(draft.pname||"")).trim();if(!txt&&!draft.photo)return toast("Add text or photo first");
+let a=analyse(txt);const fromPhoto=!$("#d").value.trim()&&draft.photo&&a.cat==="Other";if(fromPhoto){a={cat:Object.keys(CATS)[Math.floor(Math.random()*5)],pri:"Medium",conf:55}}
+draft.ai=a;const du=dupes(a.cat,$("#ar").value,draft.lat,draft.lng);draft.du=du;
+$("#ai").innerHTML=`<div class="ai"><b>🧪 DEMO AI suggestion</b> <small>(keyword rules – no real image AI connected)</small><br>${CATS[a.cat].i} Category: <b>${a.cat}</b> (${a.conf}% confidence)<br>Priority: ${pri(a.pri)}
+${fromPhoto?"<br><small>Photo detection is simulated: category is a sample guess. Please correct if wrong.</small>":""}
+<br><label>Change category</label><select onchange="draft.ai.cat=this.value">${Object.keys(CATS).map(c=>`<option ${c===a.cat?"selected":""}>${c}</option>`).join("")}</select></div>
+${du.length?`<div class="warn">⚠️ Possible duplicate(s): ${du.map(x=>`<a href="#/c/${x.id}">${x.id} ${x.title}</a>`).join(", ")}<br>You can still submit – staff will group them.</div><br>`:""}`}
+function submitC(){const txt=$("#d").value.trim();if(!txt&&!draft.photo)return toast("Describe the problem first");if(!draft.ai)runAI();const area=$("#ar").value,a=draft.ai,ar=AREAS[area];
+const c={id:"LF-"+(1001+C.length),title:txt.slice(0,50)||a.cat+" (photo)",desc:txt||"Photo report",cat:a.cat,pri:a.pri,status:"Pending",area,lat:draft.lat||ar[0]+(Math.random()-.5)*.006,lng:draft.lng||ar[1]+(Math.random()-.5)*.006,
+user:U.email,date:new Date().toISOString(),history:[{s:"Pending",d:new Date().toISOString()}],dups:(draft.du||[]).length,photo:draft.photo,imp:readImp("r")};
+finishNew(c);C.push(c);save();notify(`New complaint ${c.id} submitted (${c.cat})`,U.email);toast("Submitted ✔ "+c.id);location.hash="#/c/"+c.id}
+// ---------- detail / admin / analytics ----------
+function stats(){const cnt=(a,f)=>a.map(x=>[x,C.filter(c=>f(c)===x).length]),mx=l=>Math.max(...l.map(x=>x[1]),1),bars=l=>l.map(x=>`${x[0]} (${x[1]})<div class="bar"><i style="width:${x[1]/mx(l)*100}%"></i></div>`).join("");
+$("#app").innerHTML=`<h2>📊 Analytics & Heatmap</h2><div class="card"><h3>🔥 Problem heatmap (demo canvas map)</h3><canvas id="hm" width="900" height="420"></canvas><small>Brighter = more repeated issues. Plug in a Maps API for real tiles.</small></div><br>
+<div class="grid two"><div class="card"><h3>By category</h3>${bars(cnt(Object.keys(CATS),c=>c.cat))}</div><div class="card"><h3>By status</h3>${bars(cnt(STATUS,c=>c.status))}</div><div class="card"><h3>By area</h3>${bars(cnt(Object.keys(AREAS),c=>c.area))}</div><div class="card"><h3>🏢 ${t("dept")}</h3>${bars(cnt(DLIST,c=>c.dept))}</div></div>`;
+const cv=$("#hm"),x=cv.getContext("2d"),la=C.map(c=>c.lat),ln=C.map(c=>c.lng),a=Math.min(...la)-.01,b=Math.max(...la)+.01,e=Math.min(...ln)-.01,f=Math.max(...ln)+.01;
+x.fillStyle="#e8f4f8";x.fillRect(0,0,900,420);x.strokeStyle="#cfe9f0";for(let i=0;i<900;i+=60){x.beginPath();x.moveTo(i,0);x.lineTo(i,420);x.stroke()}
+C.filter(c=>c.status!=="Resolved").forEach(c=>{const px=(c.lng-e)/(f-e)*900,py=(1-(c.lat-a)/(b-a))*420,g=x.createRadialGradient(px,py,0,px,py,60);
+g.addColorStop(0,c.pri==="High"?"rgba(255,40,40,.55)":"rgba(255,160,0,.4)");g.addColorStop(1,"rgba(255,255,0,0)");x.fillStyle=g;x.fillRect(px-60,py-60,120,120)});
+Object.entries(AREAS).forEach(([n,p])=>{x.fillStyle="#083f94";x.font="14px sans-serif";x.fillText("📍"+tx(n),(p[1]-e)/(f-e)*900,(1-(p[0]-a)/(b-a))*420)})}
+
+// ---------- v2: audit trail, deadlines, verification, departments, escalation ----------
+const H=36e5,SYS="System (rule check while app is open)",RULES0={hours:{High:24,Medium:72,Low:168},warn:25,esc:[{h:0,to:"Zonal Officer"},{h:24,to:"Department Head"},{h:72,to:"Commissioner"}]};
+let R=LS("lf_rules")||RULES0,A=LS("lf_audit")||[];
+const isAdmin=()=>U&&U.role==="admin",left=c=>+new Date(c.deadline)-Date.now(),addA=x=>{A.push(x);LS("lf_audit",A)};
+// Audit log is append-only: the app has no edit/delete function for it, and only admins can open the full log.
+function audit(cid,act,detail,who){addA({cid,who:who||(U?U.name+" ("+U.role+")":"System"),act,detail:detail||"",d:new Date().toISOString()})}
+function migrate(){let ch=0;C.forEach(c=>{if(!c.dept){ch=1;c.dept=DEPTS[c.cat];c.deadline=new Date(+new Date(c.date)+R.hours[c.pri]*H).toISOString();c.esc={level:0,date:null,to:null};c.vh=[];c.verify=c.status==="Resolved"?"Verified":"";c.reopen=0}
+if(!A.some(x=>x.cid===c.id)){ch=1;c.history.forEach(h=>A.push({cid:c.id,who:"System (sample data)",act:"Status → "+h.s,detail:c.dept,d:h.d}))}});if(ch){save();LS("lf_audit",A)}}
+function finishNew(c){c.dept=DEPTS[c.cat];c.deadline=new Date(Date.now()+R.hours[c.pri]*H).toISOString();c.esc={level:0,date:null,to:null};c.vh=[];c.verify="";c.reopen=0;
+audit(c.id,"Complaint created","Priority "+c.pri+" • deadline "+fd(c.deadline));audit(c.id,"Auto-assigned to "+c.dept,"Category: "+c.cat,"System (category rule)");notify("🏢 "+c.dept+": new complaint "+c.id+" ("+c.cat+")","admin")}
+function dlState(c){if(c.status==="Resolved")return"done";const l=left(c);return l<0?"over":l<R.hours[c.pri]*H*R.warn/100?"soon":"ok"}
+function fmt(ms){const x=Math.abs(ms),d=Math.floor(x/864e5),h=Math.floor(x%864e5/H),m=Math.floor(x%H/6e4),s=Math.floor(x%6e4/1e3);return(d?d+"d ":"")+h+"h "+m+"m "+s+"s"}
+const dlTxt=c=>{const s=dlState(c);return s==="over"?"🔴 Overdue by "+fmt(left(c)):(s==="soon"?"🟠 Due soon: ":"🟢 ")+fmt(left(c))+" left"};
+const dlBadge=c=>dlState(c)==="done"?`<span class="badge Low">✅ Closed</span>`:`<span class="badge dl-${dlState(c)}" data-dl="${c.id}">${dlTxt(c)}</span>`;
+function checkEsc(){let n=0;C.forEach(c=>{if(c.status==="Resolved"||left(c)>=0)return;const od=-left(c)/H;let lv=0;R.esc.forEach((r,i)=>{if(od>=r.h)lv=i+1});
+if(lv>c.esc.level){c.esc={level:lv,date:new Date().toISOString(),to:R.esc[lv-1].to};audit(c.id,"Escalated to Level "+lv,c.esc.to+" – deadline missed",SYS);notify("🚨 "+c.id+" escalated to "+c.esc.to+" (Level "+lv+")","admin");n++}});if(n)save();return n}
+function userCards(){const m=C.filter(c=>c.user===U.email),op=m.filter(c=>c.status!=="Resolved"),vp=m.filter(c=>c.status==="Resolved"&&c.verify==="Verification Pending");
+return `<div class="grid"><div class="card"><h3>⏱️ ${t("deadline")}</h3>${op.length?op.map(c=>`<a href="#/c/${c.id}">${c.id}</a> ${dlBadge(c)}`).join("<br>"):"No open complaints"}</div>
+<div class="card"><h3>📸 ${t("verif")}</h3>${vp.length?vp.map(c=>`<a href="#/c/${c.id}">${c.id}</a> – please verify the fix`).join("<br>"):"Nothing waiting for you"}</div></div><br>`}
+function detail(id){const c=C.find(x=>x.id===id);if(!c)return location.hash="#/";const ad=isAdmin(),own=U&&U.email===c.user,au=A.filter(x=>x.cid===id).reverse(),el=Math.round(Math.min(100,Math.max(0,100-left(c)/(R.hours[c.pri]*H)*100))),im=s=>`<img src="${s}">`;
+$("#app").innerHTML=`<div class="card"><h2>${CATS[c.cat].i} ${c.title}</h2>${pri(c.pri)} ${badge(c.cat)} <small>${c.id}</small>${steps(c.status)}<p>${c.desc}</p>
+<p>📍 ${c.area} (${c.lat.toFixed(4)}, ${c.lng.toFixed(4)}) • ${fd(c.date)}${c.dups?` • ⚠️ ${c.dups} possible duplicate(s)`:""}</p>
+<div class="grid two"><div class="card"><h3>🏢 ${t("dept")}</h3><b>${c.dept}</b><br><small>Auto-assigned from category${ad?"; admin can change below":""}</small></div>
+<div class="card"><h3>⏱️ ${t("deadline")}</h3>Due: ${fd(c.deadline)}<br>${dlBadge(c)}<div class="bar"><i style="width:${c.status==="Resolved"?100:el}%"></i></div></div>
+<div class="card"><h3>🚨 ${t("escal")}</h3>${c.esc.level?`<span class="badge High">Level ${c.esc.level}</span> → ${c.esc.to}<br><small>${fd(c.esc.date)}</small>`:"Not escalated"}</div>
+<div class="card"><h3>📸 ${t("verif")}</h3>${c.verify?`<span class="badge ${c.verify==="Verified"?"Low":c.verify==="Reopened"?"High":"Medium"}">${c.verify}</span>`:"Not resolved yet"}${c.reopen?` • reopened ${c.reopen}×`:""}
+${(c.vh||[]).map(v=>`<br><small>${fd(v.d)} – ${v.v} (${v.who})${v.r?": "+v.r:""}</small>`).join("")}</div></div>
+<h3>Before & After</h3><div class="ba"><div><b>Before</b><br>${c.photo?im(c.photo):"<small>No photo submitted</small>"}</div><div><b>After</b><br>${c.after?im(c.after):"<small>Not uploaded yet</small>"}</div></div>${c.note?`<p>🛠️ Resolution: ${c.note}</p>`:""}
+${own&&c.status==="Resolved"&&c.verify!=="Verified"?`<div class="ai"><b>Is the problem really fixed?</b><br><button class="btn" onclick="verify('${id}',1)">✅ Yes, verified</button><button class="btn alt" onclick="verify('${id}',0)">❌ Not fixed – reopen</button></div>`:""}
+<h3>📜 Complete history (read-only)</h3><div class="tl">${au.map(x=>`<p><b>${x.act}</b> ${x.detail?"– "+x.detail:""}<br><small>${x.who} • ${fd(x.d)}</small></p>`).join("")}</div>
+${ad?`<h3>Admin actions</h3><label>Department</label><select onchange="setDept('${id}',this.value)">${DLIST.map(d=>`<option ${d===c.dept?"selected":""}>${d}</option>`).join("")}</select>
+<label>After-repair photo (required to resolve)</label><input type="file" id="af" accept="image/*"><input id="nt" placeholder="Resolution details" value="${c.note||""}"><button class="btn alt" onclick="upAfter('${id}')">⬆️ Save after photo</button><br>
+${STATUS.map(s=>`<button class="btn alt" onclick="setS('${id}','${s}')">${s}</button>`).join("")}`:""}<br><a class="btn" href="#/mine">← Back</a></div>`}
+function upAfter(id){if(!isAdmin())return;const c=C.find(x=>x.id===id),f=$("#af").files[0];c.note=$("#nt").value.trim()||c.note;if(!f&&!c.after)return toast("Choose an after-repair photo");
+const done=d=>{if(d)c.after=d;audit(id,"After-repair photo / resolution note saved",c.note||"");save();toast("Saved");route()};f?shrink(f,done):done()}
+function setS(id,s){if(!isAdmin())return toast("Admin only");const c=C.find(x=>x.id===id);if(c.status===s)return;
+if(s==="Resolved"&&!c.after){toast("📸 Upload the after-repair photo first");location.hash="#/c/"+id;return route()}
+c.status=s;c.history.push({s,d:new Date().toISOString()});audit(id,"Status → "+s,c.dept+(s==="Resolved"?" • Resolution: "+(c.note||"repair completed"):""));
+if(s==="Resolved"){c.verify="Verification Pending";c.vh.push({v:"Verification Pending",who:"System",d:new Date().toISOString()});notify(`${id} resolved – please verify the fix`,c.user)}else notify(`${id} is now "${s}"`,c.user);
+save();toast("Status → "+s);route()}
+function setDept(id,d){if(!isAdmin())return;const c=C.find(x=>x.id===id);audit(id,"Department changed",c.dept+" → "+d);c.dept=d;notify("🏢 "+d+": complaint "+id+" assigned","admin");save();toast("Department updated");route()}
+function verify(id,ok){const c=C.find(x=>x.id===id);if(!U||U.email!==c.user)return toast("Only the complainant can verify");let r="";const n=new Date().toISOString();
+if(!ok){r=prompt("Why is it not fixed?")||"";if(!r.trim())return toast("Please give a reason");c.verify="Reopened";c.reopen++;c.status="Pending";c.deadline=new Date(Date.now()+R.hours[c.pri]*H).toISOString();c.esc={level:0,date:null,to:null};c.history.push({s:"Reopened",d:n});notify("🔁 "+id+" reopened by citizen: "+r,"admin")}else c.verify="Verified";
+c.vh.push({v:c.verify,who:U.name,d:n,r});audit(id,"Citizen verification: "+c.verify,r);save();toast(c.verify);route()}
+function admin(){const f=window.af||"",op=C.filter(c=>c.status!=="Resolved"),ov=op.filter(c=>dlState(c)==="over"),so=op.filter(c=>dlState(c)==="soon"),vc=s=>C.filter(c=>c.verify===s).length;
+$("#app").innerHTML=`<h2>🛡️ ${t("admin")}</h2><p class="warn">Human review: staff verify AI suggestions. Deadline and escalation rules run only while this app is open (checked every 30s) – there is no background server job.</p>
+<div class="grid"><div class="card"><h3>⏱️ ${t("deadline")}</h3>🟢 On track: <b>${op.length-ov.length-so.length}</b><br>🟠 Due soon: <b>${so.length}</b><br>🔴 Overdue: <b>${ov.length}</b></div>
+<div class="card"><h3>🚨 ${t("escal")}</h3>Escalated open: <b>${op.filter(c=>c.esc.level).length}</b></div>
+<div class="card"><h3>📸 ${t("verif")}</h3>Pending: <b>${vc("Verification Pending")}</b><br>Verified: <b>${vc("Verified")}</b><br>Reopened: <b>${vc("Reopened")}</b></div>
+<div class="card"><h3>🏢 ${t("dept")}</h3>${DLIST.map(d=>`<small>${d}: <b>${C.filter(c=>c.dept===d).length}</b></small>`).join("<br>")}</div>
+<div class="card"><h3>📜 ${t("audit")}</h3><b>${A.length}</b> records<br><a class="btn alt" href="#/audit">Open audit log</a></div></div>
+<h3>🔴 Overdue complaints</h3><div class="grid two">${ov.length?ov.map(row).join(""):"<p>None 🎉</p>"}</div>
+<h3>⚙️ Deadline & escalation rules</h3><div class="card">Deadline hours: ${["High","Medium","Low"].map(p=>`${p} <input id="rh${p}" type="number" min="1" value="${R.hours[p]}" style="width:90px">`).join(" ")} Warn at % left <input id="rw" type="number" min="1" max="90" value="${R.warn}" style="width:80px">
+${R.esc.map((r,i)=>`<br>Level ${i+1}: after <input id="eh${i}" type="number" min="0" value="${r.h}" style="width:80px"> h overdue → <input id="et${i}" value="${r.to}" style="width:200px">`).join("")}<br><button class="btn" onclick="saveRules()">Save rules</button><small> Applies to new complaints and escalation checks; existing deadlines are unchanged.</small></div>
+<h3>All complaints</h3><select onchange="af=this.value;admin()" style="max-width:240px"><option value="">All statuses</option>${STATUS.map(s=>`<option ${s===f?"selected":""}>${s}</option>`).join("")}</select>
+<div class="card" style="overflow:auto"><table><tr><th>ID</th><th>Issue</th><th>Priority</th><th>Department</th><th>Deadline</th><th>Status</th></tr>${C.filter(c=>!f||c.status===f).sort((x,y)=>["High","Medium","Low"].indexOf(x.pri)-["High","Medium","Low"].indexOf(y.pri)).map(c=>
+`<tr><td><a href="#/c/${c.id}">${c.id}</a></td><td>${c.title}</td><td>${pri(c.pri)}</td><td><select onchange="setDept('${c.id}',this.value)">${DLIST.map(d=>`<option ${d===c.dept?"selected":""}>${d}</option>`).join("")}</select></td><td>${dlBadge(c)}${c.esc.level?` 🚨L${c.esc.level}`:""}</td>
+<td><select onchange="setS('${c.id}',this.value)">${STATUS.map(s=>`<option ${s===c.status?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</table></div>
+<button class="btn alt" onclick="if(confirm('Reset ALL demo data including audit log?')){localStorage.clear();location.reload()}">↺ Reset demo data</button>`}
+function saveRules(){const n=i=>+$("#"+i).value,r={hours:{High:n("rhHigh"),Medium:n("rhMedium"),Low:n("rhLow")},warn:n("rw"),esc:R.esc.map((x,i)=>({h:n("eh"+i),to:$("#et"+i).value.trim()||x.to}))};
+if(Object.values(r.hours).some(v=>!(v>0))||!(r.warn>0)||r.esc.some(x=>x.h<0||isNaN(x.h)))return toast("Enter valid numbers");R=r;LS("lf_rules",R);audit("CONFIG","Rules updated",JSON.stringify(r));toast("Rules saved");checkEsc();admin()}
+window.audit_page=1;
+function auditView(){$("#app").innerHTML=`<h2>📜 ${t("audit")} (read-only)</h2><p class="warn">Append-only: this app has no edit or delete option for audit records. In Supabase mode this must also be enforced with row-level security (not yet implemented here).</p>
+<div class="card" style="overflow:auto"><table><tr><th>Time</th><th>Complaint</th><th>By</th><th>Action</th><th>Details</th></tr>${[...A].reverse().map(x=>`<tr><td>${fd(x.d)}</td><td><a href="#/c/${x.cid}">${x.cid}</a></td><td>${x.who}</td><td>${x.act}</td><td>${x.detail}</td></tr>`).join("")}</table></div>`}
+// ======================= v3: Seasonal Calendar, Volunteer Connect, Impact Calculator =======================
+Object.assign(T.en,{seasons:"Seasonal Calendar",volunteer:"Volunteers",impact:"Impact Score"});
+Object.assign(T.ta,{seasons:"பருவகால நாட்காட்டி",volunteer:"தன்னார்வலர்கள்",impact:"தாக்க மதிப்பெண்"});
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const LVC={Low:"#2e9e55",Medium:"#f5a623",High:"#d93025",Critical:"#5c0a0a"},DEMOB=`<span class="badge demo">DEMO / SAMPLE</span>`;
+const lines=s=>String(s||"").split("\n").map(x=>x.trim()).filter(Boolean);
+
+// ---------- 3) Impact calculator (transparent rules) ----------
+const IMP={ppl:[["1–5 people",0],["6–20 people",8],["21–100 people",16],["101–500 people",24],["More than 500 people",30]],
+sev:[["Minor",0],["Moderate",10],["Serious",20],["Severe",30]],
+safe:[["No safety risk",0],["Inconvenience only",5],["Possible injury / health risk",13],["Immediate danger",20]]};
+const DUR=[[0,0,"under 1 day"],[1,4,"1–2 days"],[3,8,"3–6 days"],[7,12,"7–13 days"],[14,16,"14–29 days"],[30,20,"30+ days"]];
+const durB=d=>{let b=DUR[0];DUR.forEach(x=>{if(d>=x[0])b=x});return b};
+function impCalc(i,days){const pp=IMP.ppl[i.p],sv=IMP.sev[i.s],sf=IMP.safe[i.f],du=durB(days),score=pp[1]+sv[1]+sf[1]+du[1],lv=score>=75?"Critical":score>=50?"High":score>=25?"Medium":"Low";
+return{score,lv,parts:[["People affected",pp[0],pp[1],30],["Severity",sv[0],sv[1],30],["Duration",du[2]+" ("+Math.floor(days)+" d)",du[1],20],["Public safety",sf[0],sf[1],20]]}}
+function defImp(c){return{p:/Water|Road|Drain/.test(c.cat)?2:1,s:Math.max(0,["Low","Medium","High"].indexOf(c.pri)),f:/Road|Drain/.test(c.cat)?2:c.cat==="Other"?0:1,d0:0,est:true}}
+function impOf(c){if(!c.imp)c.imp=defImp(c);const end=c.status==="Resolved"&&c.history.length?new Date(c.history[c.history.length-1].d):new Date(),days=(c.imp.d0||0)+Math.max(0,(end-new Date(c.date))/864e5);return Object.assign(impCalc(c.imp,days),{est:!!c.imp.est})}
+function reason(r){const top=[...r.parts].sort((a,b)=>b[2]/b[3]-a[2]/a[3]).slice(0,2);return `Score ${r.score} = ${r.parts.map(p=>p[2]).join(" + ")}. Biggest drivers: ${top.map(p=>p[0].toLowerCase()+" – "+p[1]).join("; ")}.`}
+const impBadge=c=>{const r=impOf(c);return `<span class="badge ${r.lv}">🎯 Impact ${r.score}/100 · ${r.lv}</span>`};
+const impBox=(r,note)=>`<div class="impbox"><div class="hd"><div class="score ${r.lv}"><b>${r.score}</b><span>out of 100</span></div><div><span class="badge ${r.lv}">${r.lv} impact</span><div class="bar"><i style="width:${r.score}%;background:${LVC[r.lv]}"></i></div></div></div>
+<table>${r.parts.map(p=>`<tr><td>${p[0]}</td><td>${p[1]}</td><td><b>${p[2]}</b> / ${p[3]}</td></tr>`).join("")}</table>
+<p><b>Why this score:</b> ${reason(r)}</p>${note?`<p class="warn">${note}</p>`:""}<small>Rule-based calculation, not AI. Bands: 0–24 Low · 25–49 Medium · 50–74 High · 75–100 Critical.</small></div>`;
+const opts=(a,sel)=>a.map((x,i)=>`<option value="${i}" ${i===sel?"selected":""}>${x[0]}</option>`).join("");
+const impForm=(p,dl)=>`<label>People affected</label><select id="${p}p" onchange="impPrev('${p}')">${opts(IMP.ppl,1)}</select>
+<label>Severity of the problem</label><select id="${p}s" onchange="impPrev('${p}')">${opts(IMP.sev,1)}</select>
+<label>Public safety importance</label><select id="${p}f" onchange="impPrev('${p}')">${opts(IMP.safe,1)}</select>
+<label>${dl}</label><input id="${p}d" type="number" min="0" step="1" value="0" oninput="impPrev('${p}')">`;
+const impCard=()=>`<div class="card" style="background:#f7fdff"><h3>🎯 Impact details</h3><small>Used for a transparent, rule-based impact score (not AI). Staff can review it.</small>${impForm("r","How many days has this problem existed?")}<div id="rout"></div></div><br>`;
+function readImp(p){if(!$("#"+p+"p"))return null;return{p:+$("#"+p+"p").value,s:+$("#"+p+"s").value,f:+$("#"+p+"f").value,d0:Math.max(0,+$("#"+p+"d").value||0)}}
+function impPrev(p){const e=$("#"+p+"out"),i=readImp(p);if(!e||!i)return;e.innerHTML=impBox(impCalc(i,i.d0))}
+function rulesTbl(){const t1=(n,a)=>`<h4>${n}</h4><table>${a.map(x=>`<tr><td>${x[0]}</td><td><b>${x[1]}</b> pts</td></tr>`).join("")}</table>`;
+return t1("People affected (max 30)",IMP.ppl)+t1("Severity (max 30)",IMP.sev)+t1("Duration (max 20) – reported days + days open",DUR.map(x=>[x[2],x[1]]))+t1("Public safety (max 20)",IMP.safe)+`<p><small>Total = sum of the four parts (max 100). Duration grows automatically while a complaint stays open.</small></p>`}
+function impactView(){const open=C.filter(c=>c.status!=="Resolved").map(c=>[c,impOf(c)]).sort((a,b)=>b[1].score-a[1].score).slice(0,10);
+$("#app").innerHTML=`<h2>🎯 Smart Complaint Impact Calculator</h2><p class="warn"><b>Transparent rule-based score, not AI.</b> Every point comes from the rules shown on this page. Sample complaints use estimated inputs and say so.</p>
+<div class="grid two"><div class="card"><h3>Try the calculator</h3>${impForm("k","Days the problem has existed")}<div id="kout"></div></div><div class="card"><h3>📏 Scoring rules</h3>${rulesTbl()}</div></div>
+<h3>Top open complaints by impact</h3><div class="grid two">${open.length?open.map(x=>row(x[0])).join(""):"<p>No open complaints.</p>"}</div>`;impPrev("k")}
+const _d0=detail;detail=function(id){_d0(id);const c=C.find(x=>x.id===id);if(!c)return;const g=document.querySelector("#app .grid.two");
+if(g)g.insertAdjacentHTML("beforeend",`<div class="card" style="grid-column:1/-1"><h3>🎯 Impact score</h3>${impBox(impOf(c),c.imp.est?"Inputs are estimated from category and priority (no impact details were entered for this complaint).":"Inputs entered by the reporter. Duration keeps growing while the complaint is open.")}</div>`)};
+const _r0=report;report=function(){_r0();impPrev("r")};
+const _f0=finishNew;finishNew=function(c){_f0(c);const r=impOf(c);audit(c.id,"Impact score calculated",r.score+"/100 ("+r.lv+") – rule-based","System (impact rules)");if(r.score>=50)notify("⚠️ "+r.lv+"-impact complaint "+c.id+": "+r.score+"/100","admin")};
+const _a0=admin;admin=function(){_a0();const hi=C.filter(c=>c.status!=="Resolved").map(c=>[c,impOf(c)]).filter(x=>x[1].score>=50).sort((a,b)=>b[1].score-a[1].score),
+h=[...document.querySelectorAll("#app h3")].find(x=>x.textContent.includes("Overdue"));
+if(h)h.insertAdjacentHTML("beforebegin",`<h3>🎯 High-impact complaints (score 50+)</h3><p><small>Rule-based impact score, highest first. <a href="#/impact">See the rules</a>.</small></p><div class="grid two">${hi.length?hi.map(x=>`<div>${row(x[0])}<small>${reason(x[1])}</small></div>`).join(""):"<p>None right now.</p>"}</div>`)};
+const _h0=home;home=function(){_h0();const h=[...document.querySelectorAll("#app h2")].find(x=>x.textContent==="How it works");
+if(h)h.insertAdjacentHTML("beforebegin",`<h2>Community tools</h2><div class="grid">${[["📅","Seasonal Risk Calendar","Monsoon and summer risks with monthly tips","#/seasons"],["🤝","Volunteer Connect","Join clean-ups, tree planting and more","#/volunteer"],["🎯","Impact Calculator","See how each complaint's impact score is worked out","#/impact"]].map(x=>`<a class="card row" href="${x[3]}"><span class="ic">${x[0]}</span><h3>${x[1]}</h3>${x[2]}</a>`).join("")}</div>`)};
+function migrateImp(){let ch=0;C.forEach(c=>{if(!c.imp){c.imp=defImp(c);ch=1}});if(ch)save()}
+
+// ---------- 1) Seasonal Risk Calendar ----------
+const SE0=()=>[
+{id:"s1",t:"Northeast monsoon",ty:"Monsoon",ic:"🌧️",m:10,e:12,lv:"High",demo:1,risks:["Waterlogging in low-lying streets","Drainage blockage","Road damage and potholes","Flooding"],tips:["Get storm drains and gutters cleared before October","Keep a torch, power bank and documents in a waterproof bag","Avoid underpasses and flooded roads","Report blocked drains and potholes early"]},
+{id:"s2",t:"Pre-monsoon clean-up window",ty:"Monsoon",ic:"🧰",m:9,e:9,lv:"Medium",demo:1,risks:["Silt and garbage choking drains","Cracked roads that worsen in rain"],tips:["Join neighbourhood drain-cleaning drives","Report damaged roads before the rains","Check roof and terrace drainage"]},
+{id:"s3",t:"Southwest monsoon showers",ty:"Monsoon",ic:"⛈️",m:6,e:9,lv:"Medium",demo:1,risks:["Short heavy spells causing waterlogging","Drainage blockage","Slippery, damaged roads"],tips:["Follow official weather alerts (IMD)","Keep drains near your home free of plastic","Drive slowly on wet roads"]},
+{id:"s4",t:"Summer water shortage",ty:"Summer",ic:"🚰",m:3,e:6,lv:"High",demo:1,risks:["Water shortage","Water supply problems and irregular timings","Leaking pipes wasting supply"],tips:["Store drinking water safely","Fix leaking taps and report main-line leaks","Avoid hose-washing vehicles","Know your area's supply schedule"]},
+{id:"s5",t:"Peak summer heat",ty:"Summer",ic:"☀️",m:4,e:6,lv:"Medium",demo:1,risks:["Heat stress","Higher demand strains water supply"],tips:["Drink water regularly","Avoid outdoor work in the afternoon","Check on elderly neighbours"]},
+{id:"s6",t:"Cool-season maintenance",ty:"Winter",ic:"🛠️",m:1,e:2,lv:"Low",demo:1,risks:["Low rain risk – good time for repairs"],tips:["Report roads and streetlights needing repair before the rains","Good season for community clean-up drives"]}];
+let SE=LS("lf_seasons")||(LS("lf_seasons",SE0()),LS("lf_seasons")),seSel=null,seEd=null;
+const inSeason=(a,m)=>a.m<=a.e?(m>=a.m&&m<=a.e):(m>=a.m||m<=a.e),topLv=al=>al.some(a=>a.lv==="High")?"High":al.some(a=>a.lv==="Medium")?"Medium":al.length?"Low":"",
+seSave=()=>{try{LS("lf_seasons",SE)}catch(e){toast("Storage full")}},list=a=>`<ul class="tips">${a.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+function seCard(a,ad){return `<div class="card al lv${a.lv}"><h3>${esc(a.ic)} ${esc(a.t)} <span class="badge ${a.lv}">${a.lv} risk</span> ${a.demo?DEMOB:""}</h3><small>${MONF[a.m-1]} → ${MONF[a.e-1]} • ${esc(a.ty)}</small>
+<b>⚠️ Common risks</b>${list(a.risks)}<b>✅ Preparation & safety tips</b>${list(a.tips)}${ad?`<button class="btn alt" onclick="seEdit('${a.id}')">✏️ Edit</button><button class="btn alt" onclick="seDel('${a.id}')">🗑️ Delete</button>`:""}</div>`}
+function seasonsView(){const now=new Date().getMonth()+1,sel=seSel||now,ad=isAdmin(),act=SE.filter(a=>inSeason(a,now)),soon=SE.filter(a=>!inSeason(a,now)&&[1,2,3].some(k=>a.m===(now-1+k)%12+1)),cur=SE.filter(a=>inSeason(a,sel)),nxt=SE.filter(a=>a.m===sel%12+1&&!inSeason(a,sel)),
+e=seEd==="new"?{t:"",ty:"Monsoon",ic:"🌧️",m:now,e:now,lv:"Medium",risks:[],tips:[]}:SE.find(x=>x.id===seEd);
+$("#app").innerHTML=`<h2>📅 Seasonal Risk Calendar</h2><p class="warn"><b>Not a live weather forecast.</b> General seasonal guidance for planning. Items marked DEMO / SAMPLE are editable examples; always follow official alerts (IMD, local authority).${ad?"":"<br><small>Only admins can edit alerts.</small>"}</p>
+<div class="grid two"><div class="card"><h3>🔴 Active this month (${MONF[now-1]})</h3>${act.length?act.map(a=>`<p><b>${esc(a.ic)} ${esc(a.t)}</b> <span class="badge ${a.lv}">${a.lv}</span></p>`).join(""):"<p>No seasonal alerts for this month.</p>"}</div>
+<div class="card"><h3>🔭 Upcoming (next 3 months)</h3>${soon.length?soon.sort((x,y)=>((x.m-now+12)%12)-((y.m-now+12)%12)).map(a=>`<p><b>${esc(a.ic)} ${esc(a.t)}</b> <span class="badge ${a.lv}">${a.lv}</span><br><small>Starts ${MONF[a.m-1]} – start preparing now</small></p>`).join(""):"<p>Nothing new starting soon.</p>"}</div></div><br>
+<div><b>Legend:</b><span class="dot" style="background:#d93025"></span>High<span class="dot" style="background:#f5a623"></span>Medium<span class="dot" style="background:#2e9e55"></span>Low<span class="dot" style="background:#cfd8dc"></span>No alert</div><br>
+<div class="mgrid">${MON.map((n,i)=>{const m=i+1,al=SE.filter(a=>inSeason(a,m)),tl=topLv(al);return `<button class="mc ${tl?"lv"+tl:""} ${m===now?"now":""} ${m===sel?"sel":""}" onclick="selMonth(${m})"><b>${n}</b>${m===now?" <small>(now)</small>":""}<div>${al.map(a=>`<span title="${esc(a.t)}">${esc(a.ic)}</span>`).join("")||"<small>No alerts</small>"}</div></button>`}).join("")}</div>
+<h3>${MONF[sel-1]}: risks & preparation tips</h3><div class="grid two">${cur.length?cur.map(a=>seCard(a,ad)).join(""):"<p>No seasonal alerts for this month.</p>"}</div>
+${nxt.length?`<div class="ai"><b>Coming next month (${MONF[sel%12]}):</b> ${nxt.map(a=>esc(a.ic+" "+a.t)).join(", ")} – prepare now.</div>`:""}
+${ad?`<h3>🛡️ Admin: manage seasonal alerts</h3>${e?`<div class="card"><h3>${seEd==="new"?"Add alert":"Edit alert"}</h3><label>Title</label><input id="sat" value="${esc(e.t)}"><div class="row2"><div><label>Type</label><select id="sty">${["Monsoon","Summer","Winter","Other"].map(x=>`<option ${x===e.ty?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Icon (emoji)</label><input id="sic" value="${esc(e.ic)}" maxlength="4"></div><div><label>Risk level</label><select id="slv">${["High","Medium","Low"].map(x=>`<option ${x===e.lv?"selected":""}>${x}</option>`).join("")}</select></div></div>
+<div class="row2"><div><label>Start month</label><select id="ssm">${MONF.map((x,i)=>`<option value="${i+1}" ${i+1===e.m?"selected":""}>${x}</option>`).join("")}</select></div><div><label>End month</label><select id="sem">${MONF.map((x,i)=>`<option value="${i+1}" ${i+1===e.e?"selected":""}>${x}</option>`).join("")}</select></div></div>
+<label>Common risks (one per line)</label><textarea id="srk" rows="3">${esc(e.risks.join("\n"))}</textarea><label>Preparation & safety tips (one per line)</label><textarea id="stp" rows="3">${esc(e.tips.join("\n"))}</textarea>
+<button class="btn" onclick="seSaveForm()">💾 Save alert</button><button class="btn alt" onclick="seEd=null;seasonsView()">Cancel</button></div>`:`<button class="btn" onclick="seEdit('new')">➕ Add seasonal alert</button>`}
+<div class="card" style="overflow:auto"><table><tr><th>Alert</th><th>Months</th><th>Level</th><th></th></tr>${SE.map(a=>`<tr><td>${esc(a.ic)} ${esc(a.t)} ${a.demo?DEMOB:""}</td><td>${MON[a.m-1]}–${MON[a.e-1]}</td><td><span class="badge ${a.lv}">${a.lv}</span></td><td><button class="btn alt" onclick="seEdit('${a.id}')">Edit</button><button class="btn alt" onclick="seDel('${a.id}')">Delete</button></td></tr>`).join("")}</table></div>`:""}`}
+function selMonth(m){seSel=m;seasonsView()}
+function seEdit(id){if(!isAdmin())return toast("Admin only");seEd=id;seasonsView();const f=$("#sat");f&&f.scrollIntoView({behavior:"smooth",block:"center"})}
+function seDel(id){if(!isAdmin())return toast("Admin only");const a=SE.find(x=>x.id===id);if(!a||!confirm("Delete alert \""+a.t+"\"?"))return;SE=SE.filter(x=>x.id!==id);seSave();audit("CONFIG","Seasonal alert deleted",a.t);toast("Alert deleted");seasonsView()}
+function seSaveForm(){if(!isAdmin())return toast("Admin only");const t=$("#sat").value.trim(),r=lines($("#srk").value),p=lines($("#stp").value);if(!t)return toast("Enter a title");if(!r.length)return toast("Add at least one risk");
+const o={t,ty:$("#sty").value,ic:$("#sic").value.trim()||"📅",m:+$("#ssm").value,e:+$("#sem").value,lv:$("#slv").value,risks:r,tips:p};
+if(seEd==="new"){o.id="s"+Date.now();SE.push(o);audit("CONFIG","Seasonal alert added",t)}else{const i=SE.findIndex(x=>x.id===seEd);o.id=seEd;SE[i]=o;audit("CONFIG","Seasonal alert edited",t)}
+seSave();seEd=null;toast("Alert saved");seasonsView()}
+
+// ---------- 2) Community Volunteer Connect ----------
+const VT={"Neighbourhood cleaning":"🧹","Tree planting":"🌳","Awareness campaign":"📢","Public-area maintenance":"🔧"},dd=n=>new Date(Date.now()+n*864e5).toISOString().slice(0,10);
+const V0=()=>[{id:"v1",t:"Lane clean-up drive",ty:"Neighbourhood cleaning",date:dd(7),time:"07:30",loc:"T. Nagar",need:15,desc:"Collect litter and segregate waste in the market lane. Gloves and bags provided by organisers.",vols:[],demo:1},
+{id:"v2",t:"Sapling planting morning",ty:"Tree planting",date:dd(14),time:"08:00",loc:"Adyar",need:20,desc:"Plant and tag native saplings along the park boundary.",vols:[],demo:1},
+{id:"v3",t:"Waste segregation awareness walk",ty:"Awareness campaign",date:dd(21),time:"16:30",loc:"Anna Nagar",need:10,desc:"Hand out leaflets and talk to residents about dry/wet waste segregation.",vols:[],demo:1},
+{id:"v4",t:"Bus-stop and bench repainting",ty:"Public-area maintenance",date:dd(30),time:"09:00",loc:"Velachery",need:8,desc:"Repaint and tidy bus shelters and benches with permission from the local office.",vols:[],demo:1}];
+let V=LS("lf_vol")||(LS("lf_vol",V0()),LS("lf_vol")),vf="",veEd=null;
+const vSave=()=>{try{LS("lf_vol",V)}catch(e){toast("Storage full")}},vfd=a=>new Date(a.date+"T00:00").toLocaleDateString(lang==="ta"?"ta-IN":[],{weekday:"short",day:"numeric",month:"short",year:"numeric"})+(a.time?" • "+a.time:""),
+vst=a=>a.as?a.as:new Date(a.date+"T23:59:59")<new Date()?"Completed":a.vols.length>=a.need?"Full":"Open",VSC={Open:"Low",Full:"Medium",Completed:"",Cancelled:"High"},joined=a=>U&&a.vols.some(v=>v.email===U.email);
+function vCard(a,ad){const s=vst(a),pc=Math.min(100,Math.round(a.vols.length/a.need*100)),j=joined(a);
+return `<div class="card vcard"><h3>${VT[a.ty]||"🤝"} ${esc(a.t)} ${a.demo?DEMOB:""}</h3><span class="badge">${esc(a.ty)}</span> <span class="badge ${VSC[s]}">${s}</span><p>📅 ${vfd(a)}<br>📍 ${esc(a.loc)}</p><p>${esc(a.desc)}</p>
+<b>${a.vols.length} / ${a.need}</b> volunteers registered<div class="bar"><i style="width:${pc}%"></i></div>
+<div>${a.vols.length?a.vols.map((v,i)=>`<span class="chip">👤 ${esc(v.name)}${ad?" ("+esc(v.email)+") <a href=\"#\" title=\"Remove\" onclick=\"vRm('"+a.id+"',"+i+");return false\">✖</a>":""}</span>`).join(""):"<small>No volunteers yet – be the first!</small>"}</div>
+<div style="margin-top:8px">${j&&s!=="Completed"?`<button class="btn alt" onclick="vCancel('${a.id}')">❌ Cancel my participation</button>`:s==="Open"?(U?`<button class="btn" onclick="vJoin('${a.id}')">🙋 Join activity</button>`:`<a class="btn" href="#/login">Login to join</a>`):""}${j?` <span class="badge Low">✔ You are registered</span>`:""}
+${ad?`<br><button class="btn alt" onclick="vEdit('${a.id}')">✏️ Edit</button><button class="btn alt" onclick="vDel('${a.id}')">🗑️ Delete</button><select style="width:auto" onchange="vStatus('${a.id}',this.value)"><option value="">Status: Automatic</option><option ${a.as==="Completed"?"selected":""}>Completed</option><option ${a.as==="Cancelled"?"selected":""}>Cancelled</option></select>`:""}</div></div>`}
+function volView(){const ad=isAdmin(),l=V.filter(a=>!vf||a.ty===vf).sort((x,y)=>x.date.localeCompare(y.date)),my=U?V.filter(a=>joined(a)&&!["Completed","Cancelled"].includes(vst(a))).length:0,
+e=veEd==="new"?{t:"",ty:"Neighbourhood cleaning",date:dd(7),time:"",loc:"",need:10,desc:""}:V.find(x=>x.id===veEd);
+$("#app").innerHTML=`<h2>🤝 Community Volunteer Connect</h2><p class="warn">Registrations are saved in this browser only (demo storage, no server). Activities marked DEMO / SAMPLE are examples – no real volunteers are listed. Volunteers' display names are visible to other users.</p>
+<div class="grid"><div class="card stat"><b>${V.length}</b>Activities</div><div class="card stat"><b>${V.filter(a=>vst(a)==="Open").length}</b>Open for volunteers</div><div class="card stat"><b>${V.reduce((n,a)=>n+a.vols.length,0)}</b>Registrations</div><div class="card stat"><b>${U?my:"–"}</b>${U?"Your upcoming activities":"Login to join"}</div></div><br>
+<label>Filter by type</label><select onchange="vf=this.value;volView()" style="max-width:300px"><option value="">All activity types</option>${Object.keys(VT).map(x=>`<option ${x===vf?"selected":""}>${x}</option>`).join("")}</select>
+${ad?(e?`<div class="card"><h3>${veEd==="new"?"Create activity":"Edit activity"}</h3><label>Title</label><input id="vt" value="${esc(e.t)}"><div class="row2"><div><label>Type</label><select id="vty">${Object.keys(VT).map(x=>`<option ${x===e.ty?"selected":""}>${x}</option>`).join("")}</select></div><div><label>Date</label><input id="vd" type="date" value="${esc(e.date)}"></div><div><label>Time (optional)</label><input id="vtm" type="time" value="${esc(e.time||"")}"></div></div>
+<div class="row2"><div><label>Location</label><input id="vl" list="vla" value="${esc(e.loc)}"><datalist id="vla">${Object.keys(AREAS).map(a=>`<option value="${a}">`).join("")}</datalist></div><div><label>Volunteers needed</label><input id="vn" type="number" min="1" value="${e.need}"></div></div>
+<label>Description</label><textarea id="vds" rows="3">${esc(e.desc)}</textarea><button class="btn" onclick="vSaveForm()">💾 Save activity</button><button class="btn alt" onclick="veEd=null;volView()">Cancel</button></div>`:`<button class="btn" onclick="vEdit('new')">➕ Create activity</button>`):""}
+<br><div class="grid two">${l.length?l.map(a=>vCard(a,ad)).join(""):"<p>No activities for this filter.</p>"}</div>`}
+function vJoin(id){if(!U){toast("Please login first");return location.hash="#/login"}const a=V.find(x=>x.id===id),s=vst(a);if(s!=="Open")return toast("This activity is "+s);if(joined(a))return;
+a.vols.push({email:U.email,name:U.name,at:new Date().toISOString()});vSave();notify("🤝 You joined: "+a.t+" ("+vfd(a)+")",U.email);notify("🤝 "+U.name+" joined: "+a.t,"admin");toast("You joined ✔");volView()}
+function vCancel(id){const a=V.find(x=>x.id===id);if(!U||!joined(a)||!confirm("Cancel your participation in \""+a.t+"\"?"))return;a.vols=a.vols.filter(v=>v.email!==U.email);vSave();notify("You cancelled: "+a.t,U.email);notify("🤝 "+U.name+" cancelled: "+a.t,"admin");toast("Participation cancelled");volView()}
+function vEdit(id){if(!isAdmin())return toast("Admin only");veEd=id;volView();const f=$("#vt");f&&f.scrollIntoView({behavior:"smooth",block:"center"})}
+function vDel(id){if(!isAdmin())return toast("Admin only");const a=V.find(x=>x.id===id);if(!a||!confirm("Delete \""+a.t+"\" and its "+a.vols.length+" registrations?"))return;V=V.filter(x=>x.id!==id);vSave();audit("CONFIG","Volunteer activity deleted",a.t);toast("Activity deleted");volView()}
+function vStatus(id,s){if(!isAdmin())return toast("Admin only");const a=V.find(x=>x.id===id);if(s)a.as=s;else delete a.as;vSave();audit("CONFIG","Volunteer activity status → "+(s||"Automatic"),a.t);toast("Status updated");volView()}
+function vRm(id,i){if(!isAdmin())return;const a=V.find(x=>x.id===id),v=a.vols[i];if(!v||!confirm("Remove "+v.name+"?"))return;a.vols.splice(i,1);vSave();notify("You were removed from: "+a.t,v.email);toast("Volunteer removed");volView()}
+function vSaveForm(){if(!isAdmin())return toast("Admin only");const t=$("#vt").value.trim(),d=$("#vd").value,l=$("#vl").value.trim(),n=parseInt($("#vn").value,10),ds=$("#vds").value.trim();
+if(!t||!d||!l||!ds)return toast("Fill title, date, location and description");if(!(n>=1))return toast("Volunteers needed must be 1 or more");
+const o={t,ty:$("#vty").value,date:d,time:$("#vtm").value,loc:l,need:n,desc:ds};
+if(veEd==="new"){o.id="v"+Date.now();o.vols=[];V.push(o);audit("CONFIG","Volunteer activity created",t)}else{const a=V.find(x=>x.id===veEd);if(n<a.vols.length)return toast("Cannot go below the "+a.vols.length+" registered volunteers");Object.assign(a,o);audit("CONFIG","Volunteer activity edited",t)}
+vSave();veEd=null;toast("Activity saved");volView()}
+migrateImp();
+// ======================= v4: English/Tamil dictionary + translator =======================
+// Views are always rendered from English source; when Tamil is active every text node, placeholder and
+// title is looked up in this dictionary (no browser auto-translate). Unknown user-typed text is left as typed.
+const EXT=`Notifications|அறிவிப்புகள்
+Total reports|மொத்த புகார்கள்
+High priority open|திறந்துள்ள அதிக முன்னுரிமை
+Heatmap|வெப்ப வரைபடம்
+Built for everyone|அனைவருக்காகவும்
+Students|மாணவர்கள்
+Residents|குடியிருப்பாளர்கள்
+Workers|தொழிலாளர்கள்
+Shopkeepers|கடைக்காரர்கள்
+Senior citizens|மூத்த குடிமக்கள்
+General public|பொதுமக்கள்
+How it works|இது எப்படி செயல்படுகிறது
+Report|புகார்
+Text and photo with GPS location|எழுத்து மற்றும் புகைப்படத்துடன் GPS இருப்பிடம்
+Analyse|பகுப்பாய்வு
+Suggested category, priority, duplicates|பரிந்துரைக்கப்பட்ட வகை, முன்னுரிமை, நகல்கள்
+Assign|ஒதுக்கு
+Admin reviews and assigns staff|நிர்வாகி மதிப்பாய்வு செய்து ஊழியர்களை ஒதுக்குவார்
+Track|கண்காணி
+Community tools|சமூகக் கருவிகள்
+Seasonal Risk Calendar|பருவகால அபாய நாட்காட்டி
+Monsoon and summer risks with monthly tips|மழைக்கால, கோடைக்கால அபாயங்களும் மாதாந்திர குறிப்புகளும்
+Volunteer Connect|தன்னார்வலர் இணைப்பு
+Join clean-ups, tree planting and more|தூய்மைப் பணிகள், மரம் நடுதல் உள்ளிட்டவற்றில் இணையுங்கள்
+Impact Calculator|தாக்கக் கணிப்பான்
+See how each complaint's impact score is worked out|ஒவ்வொரு புகாரின் தாக்க மதிப்பெண் எவ்வாறு கணக்கிடப்படுகிறது என்பதைப் பாருங்கள்
+Login / Sign up|உள்நுழை / பதிவு செய்
+DEMO mode (no Supabase configured): accounts are saved only in this browser.|டெமோ முறை (Supabase அமைக்கப்படவில்லை): கணக்குகள் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும்.
+Supabase connected.|Supabase இணைக்கப்பட்டுள்ளது.
+Demo admin:|டெமோ நிர்வாகி:
+Name (sign up only)|பெயர் (பதிவு செய்ய மட்டும்)
+Email|மின்னஞ்சல்
+Password|கடவுச்சொல்
+I am a|நான் ஒரு
+Login|உள்நுழை
+Sign up|பதிவு செய்
+Enter email and a 6+ character password|மின்னஞ்சலையும் 6+ எழுத்துகள் கொண்ட கடவுச்சொல்லையும் உள்ளிடவும்
+Account exists|கணக்கு ஏற்கனவே உள்ளது
+Wrong email or password|மின்னஞ்சல் அல்லது கடவுச்சொல் தவறு
+Please login first|முதலில் உள்நுழையவும்
+Admin only|நிர்வாகிக்கு மட்டும்
+My reports|என் புகார்கள்
+Recent community reports|சமீபத்திய சமூகப் புகார்கள்
+No open complaints|திறந்த புகார்கள் இல்லை
+No open complaints.|திறந்த புகார்கள் இல்லை.
+please verify the fix|தயவுசெய்து சரிசெய்ததைச் சரிபார்க்கவும்
+Nothing waiting for you|உங்களுக்காக எதுவும் காத்திருக்கவில்லை
+No complaints yet.|இன்னும் புகார்கள் இல்லை.
+Report one|ஒன்றைப் புகாரளியுங்கள்
+Closed|முடிந்தது
+Describe the problem (English or தமிழ்)|சிக்கலை விவரிக்கவும் (ஆங்கிலம் அல்லது தமிழ்)
+e.g. Water is leaking near the bus stop / சாலையில் பெரிய குழி உள்ளது|எ.கா. பேருந்து நிறுத்தம் அருகே தண்ணீர் கசிகிறது / சாலையில் பெரிய குழி உள்ளது
+Photo|புகைப்படம்
+Location|இருப்பிடம்
+Use my GPS|என் GPS-ஐப் பயன்படுத்து
+Analyse (demo AI)|பகுப்பாய்வு (டெமோ AI)
+DEMO AI suggestion|டெமோ AI பரிந்துரை
+(keyword rules – no real image AI connected)|(முக்கியச்சொல் விதிகள் – உண்மையான பட AI இணைக்கப்படவில்லை)
+Category:|வகை:
+Priority:|முன்னுரிமை:
+Photo detection is simulated: category is a sample guess. Please correct if wrong.|படக் கண்டறிதல் உருவகப்படுத்தப்பட்டது: வகை ஒரு மாதிரி ஊகம். தவறாக இருந்தால் திருத்தவும்.
+Change category|வகையை மாற்று
+Possible duplicate(s):|சாத்தியமான நகல் புகார்(கள்):
+You can still submit – staff will group them.|நீங்கள் தொடர்ந்து சமர்ப்பிக்கலாம் – ஊழியர்கள் அவற்றை ஒன்றாக்குவார்கள்.
+Location denied – pick an area|இருப்பிட அனுமதி மறுக்கப்பட்டது – பகுதியைத் தேர்ந்தெடுக்கவும்
+GPS unavailable|GPS கிடைக்கவில்லை
+Add text or photo first|முதலில் எழுத்து அல்லது புகைப்படத்தைச் சேர்க்கவும்
+Describe the problem first|முதலில் சிக்கலை விவரிக்கவும்
+Storage full – use smaller photos|சேமிப்பிடம் நிரம்பியது – சிறிய புகைப்படங்களைப் பயன்படுத்தவும்
+Storage full|சேமிப்பிடம் நிரம்பியது
+Photo report|புகைப்பட புகார்
+Impact details|தாக்க விவரங்கள்
+Used for a transparent, rule-based impact score (not AI). Staff can review it.|வெளிப்படையான, விதி அடிப்படையிலான தாக்க மதிப்பெண்ணுக்குப் பயன்படுகிறது (AI அல்ல). ஊழியர்கள் இதை மதிப்பாய்வு செய்யலாம்.
+People affected|பாதிக்கப்பட்டவர்கள்
+Severity of the problem|சிக்கலின் தீவிரம்
+Public safety importance|பொதுப் பாதுகாப்பு முக்கியத்துவம்
+How many days has this problem existed?|இந்தச் சிக்கல் எத்தனை நாட்களாக உள்ளது?
+Days the problem has existed|சிக்கல் இருக்கும் நாட்கள்
+Severity|தீவிரம்
+Duration|கால அளவு
+Public safety|பொதுப் பாதுகாப்பு
+out of 100|100-இல்
+Why this score:|இந்த மதிப்பெண் ஏன்:
+Rule-based calculation, not AI. Bands: 0–24 Low · 25–49 Medium · 50–74 High · 75–100 Critical.|விதி அடிப்படையிலான கணக்கீடு, AI அல்ல. நிலைகள்: 0–24 குறைவு · 25–49 நடுத்தரம் · 50–74 அதிகம் · 75–100 மிக முக்கியம்.
+Inputs are estimated from category and priority (no impact details were entered for this complaint).|உள்ளீடுகள் வகை மற்றும் முன்னுரிமையிலிருந்து மதிப்பிடப்பட்டவை (இந்தப் புகாருக்கு தாக்க விவரங்கள் உள்ளிடப்படவில்லை).
+Inputs entered by the reporter. Duration keeps growing while the complaint is open.|உள்ளீடுகளைப் புகாரளித்தவர் வழங்கினார். புகார் திறந்திருக்கும் வரை கால அளவு தொடர்ந்து அதிகரிக்கும்.
+Impact score|தாக்க மதிப்பெண்
+Smart Complaint Impact Calculator|ஸ்மார்ட் புகார் தாக்கக் கணிப்பான்
+Transparent rule-based score, not AI.|வெளிப்படையான விதி அடிப்படையிலான மதிப்பெண், AI அல்ல.
+Every point comes from the rules shown on this page. Sample complaints use estimated inputs and say so.|ஒவ்வொரு புள்ளியும் இந்தப் பக்கத்தில் காட்டப்படும் விதிகளிலிருந்தே வருகிறது. மாதிரிப் புகார்கள் மதிப்பிடப்பட்ட உள்ளீடுகளைப் பயன்படுத்துகின்றன; அது தெளிவாகக் குறிப்பிடப்படும்.
+Try the calculator|கணிப்பானை முயற்சி செய்யுங்கள்
+Scoring rules|மதிப்பெண் விதிகள்
+People affected (max 30)|பாதிக்கப்பட்டவர்கள் (அதிகபட்சம் 30)
+Severity (max 30)|தீவிரம் (அதிகபட்சம் 30)
+Duration (max 20) – reported days + days open|கால அளவு (அதிகபட்சம் 20) – தெரிவித்த நாட்கள் + திறந்திருந்த நாட்கள்
+Public safety (max 20)|பொதுப் பாதுகாப்பு (அதிகபட்சம் 20)
+pts|புள்ளிகள்
+Total = sum of the four parts (max 100). Duration grows automatically while a complaint stays open.|மொத்தம் = நான்கு பகுதிகளின் கூட்டுத்தொகை (அதிகபட்சம் 100). புகார் திறந்திருக்கும் வரை கால அளவு தானாக அதிகரிக்கும்.
+Top open complaints by impact|தாக்கத்தின் அடிப்படையில் முன்னணி திறந்த புகார்கள்
+Not a live weather forecast.|நேரடி வானிலை முன்னறிவிப்பு அல்ல.
+General seasonal guidance for planning. Items marked DEMO / SAMPLE are editable examples; always follow official alerts (IMD, local authority).|திட்டமிடலுக்கான பொதுவான பருவகால வழிகாட்டுதல். "டெமோ / மாதிரி" எனக் குறிக்கப்பட்டவை திருத்தக்கூடிய எடுத்துக்காட்டுகள்; எப்போதும் அதிகாரப்பூர்வ எச்சரிக்கைகளை (IMD, உள்ளாட்சி அமைப்பு) பின்பற்றுங்கள்.
+Only admins can edit alerts.|நிர்வாகிகள் மட்டுமே எச்சரிக்கைகளைத் திருத்த முடியும்.
+DEMO / SAMPLE|டெமோ / மாதிரி
+No seasonal alerts for this month.|இந்த மாதத்திற்கு பருவகால எச்சரிக்கைகள் இல்லை.
+Upcoming (next 3 months)|வரவிருப்பவை (அடுத்த 3 மாதங்கள்)
+Nothing new starting soon.|புதிதாக எதுவும் விரைவில் தொடங்கவில்லை.
+Legend:|குறியீடு:
+No alert|எச்சரிக்கை இல்லை
+No alerts|எச்சரிக்கைகள் இல்லை
+(now)|(இப்போது)
+Common risks|பொதுவான அபாயங்கள்
+Preparation & safety tips|தயார்நிலை & பாதுகாப்பு குறிப்புகள்
+Edit|திருத்து
+Delete|நீக்கு
+Remove|நீக்கு
+Cancel|ரத்து செய்
+Admin: manage seasonal alerts|நிர்வாகி: பருவகால எச்சரிக்கைகளை நிர்வகி
+Add alert|எச்சரிக்கையைச் சேர்
+Edit alert|எச்சரிக்கையைத் திருத்து
+Title|தலைப்பு
+Type|வகை
+Icon (emoji)|குறியீடு (எமோஜி)
+Risk level|அபாய நிலை
+Start month|தொடக்க மாதம்
+End month|முடிவு மாதம்
+Common risks (one per line)|பொதுவான அபாயங்கள் (ஒரு வரிக்கு ஒன்று)
+Preparation & safety tips (one per line)|தயார்நிலை & பாதுகாப்பு குறிப்புகள் (ஒரு வரிக்கு ஒன்று)
+Save alert|எச்சரிக்கையைச் சேமி
+Add seasonal alert|பருவகால எச்சரிக்கையைச் சேர்
+Alert|எச்சரிக்கை
+Months|மாதங்கள்
+Level|நிலை
+Alert deleted|எச்சரிக்கை நீக்கப்பட்டது
+Enter a title|தலைப்பை உள்ளிடவும்
+Add at least one risk|குறைந்தது ஒரு அபாயத்தைச் சேர்க்கவும்
+Alert saved|எச்சரிக்கை சேமிக்கப்பட்டது
+Northeast monsoon|வடகிழக்குப் பருவமழை
+Pre-monsoon clean-up window|பருவமழைக்கு முந்தைய தூய்மைக் காலம்
+Southwest monsoon showers|தென்மேற்குப் பருவமழை
+Summer water shortage|கோடைக்கால தண்ணீர் பற்றாக்குறை
+Peak summer heat|உச்ச கோடை வெப்பம்
+Cool-season maintenance|குளிர்காலப் பராமரிப்பு
+Waterlogging in low-lying streets|தாழ்வான தெருக்களில் தண்ணீர் தேங்குதல்
+Drainage blockage|வடிகால் அடைப்பு
+Road damage and potholes|சாலை சேதமும் குழிகளும்
+Flooding|வெள்ளப்பெருக்கு
+Silt and garbage choking drains|வண்டலும் குப்பையும் வடிகால்களை அடைத்தல்
+Cracked roads that worsen in rain|மழையில் மோசமடையும் விரிசல் சாலைகள்
+Short heavy spells causing waterlogging|குறுகிய கனமழையால் தண்ணீர் தேங்குதல்
+Slippery, damaged roads|வழுக்கும், சேதமடைந்த சாலைகள்
+Water shortage|தண்ணீர் பற்றாக்குறை
+Water supply problems and irregular timings|குடிநீர் விநியோகச் சிக்கல்களும் ஒழுங்கற்ற நேரங்களும்
+Leaking pipes wasting supply|கசியும் குழாய்களால் நீர் வீணாதல்
+Heat stress|வெப்பத் தாக்கம்
+Higher demand strains water supply|அதிகரிக்கும் தேவையால் நீர் விநியோகத்தில் அழுத்தம்
+Low rain risk – good time for repairs|மழை அபாயம் குறைவு – பழுதுபார்க்க நல்ல நேரம்
+Get storm drains and gutters cleared before October|அக்டோபருக்கு முன் மழைநீர் வடிகால்களையும் கால்வாய்களையும் தூர்வாரச் செய்யுங்கள்
+Keep a torch, power bank and documents in a waterproof bag|டார்ச், பவர் பேங்க், ஆவணங்களை நீர் புகாத பையில் வைத்திருங்கள்
+Avoid underpasses and flooded roads|சுரங்கப்பாதைகளையும் வெள்ளம் சூழ்ந்த சாலைகளையும் தவிர்க்கவும்
+Report blocked drains and potholes early|அடைத்த வடிகால்களையும் குழிகளையும் விரைவாகப் புகாரளிக்கவும்
+Join neighbourhood drain-cleaning drives|பகுதி வடிகால் தூய்மைப் பணிகளில் இணையுங்கள்
+Report damaged roads before the rains|மழைக்கு முன் சேதமடைந்த சாலைகளைப் புகாரளிக்கவும்
+Check roof and terrace drainage|கூரை மற்றும் மொட்டைமாடி வடிகாலைச் சரிபார்க்கவும்
+Follow official weather alerts (IMD)|அதிகாரப்பூர்வ வானிலை எச்சரிக்கைகளைப் பின்பற்றுங்கள் (IMD)
+Keep drains near your home free of plastic|வீட்டருகே உள்ள வடிகால்களில் பிளாஸ்டிக் இல்லாமல் வைத்திருங்கள்
+Drive slowly on wet roads|ஈரமான சாலைகளில் மெதுவாக ஓட்டுங்கள்
+Store drinking water safely|குடிநீரைப் பாதுகாப்பாகச் சேமியுங்கள்
+Fix leaking taps and report main-line leaks|கசியும் குழாய்களைச் சரிசெய்து, பிரதான குழாய்க் கசிவுகளைப் புகாரளியுங்கள்
+Avoid hose-washing vehicles|வாகனங்களை குழாய் நீரால் கழுவுவதைத் தவிர்க்கவும்
+Know your area's supply schedule|உங்கள் பகுதியின் நீர் விநியோக அட்டவணையை அறிந்துகொள்ளுங்கள்
+Drink water regularly|தொடர்ந்து தண்ணீர் குடியுங்கள்
+Avoid outdoor work in the afternoon|பிற்பகலில் வெளிப்புற வேலையைத் தவிர்க்கவும்
+Check on elderly neighbours|முதிய அண்டை வீட்டாரை விசாரியுங்கள்
+Report roads and streetlights needing repair before the rains|மழைக்கு முன் பழுது தேவைப்படும் சாலைகள், தெருவிளக்குகளைப் புகாரளிக்கவும்
+Good season for community clean-up drives|சமூகத் தூய்மைப் பணிகளுக்கு ஏற்ற பருவம்
+Registrations are saved in this browser only (demo storage, no server). Activities marked DEMO / SAMPLE are examples – no real volunteers are listed. Volunteers' display names are visible to other users.|பதிவுகள் இந்த உலாவியில் மட்டுமே சேமிக்கப்படும் (டெமோ சேமிப்பு, சர்வர் இல்லை). "டெமோ / மாதிரி" எனக் குறிக்கப்பட்ட செயல்பாடுகள் எடுத்துக்காட்டுகள் – உண்மையான தன்னார்வலர்கள் பட்டியலிடப்படவில்லை. தன்னார்வலர்களின் காட்சிப் பெயர்கள் பிற பயனர்களுக்குத் தெரியும்.
+Activities|செயல்பாடுகள்
+Open for volunteers|தன்னார்வலர்களுக்குத் திறந்துள்ளவை
+Registrations|பதிவுகள்
+Your upcoming activities|உங்கள் வரவிருக்கும் செயல்பாடுகள்
+Login to join|சேர உள்நுழையவும்
+Filter by type|வகையால் வடிகட்டு
+All activity types|அனைத்து செயல்பாட்டு வகைகள்
+Create activity|செயல்பாட்டை உருவாக்கு
+Edit activity|செயல்பாட்டைத் திருத்து
+Date|தேதி
+Time (optional)|நேரம் (விருப்பம்)
+Volunteers needed|தேவையான தன்னார்வலர்கள்
+Description|விவரம்
+Save activity|செயல்பாட்டைச் சேமி
+volunteers registered|தன்னார்வலர்கள் பதிவு செய்துள்ளனர்
+No volunteers yet – be the first!|இன்னும் தன்னார்வலர்கள் இல்லை – முதலில் சேருங்கள்!
+Cancel my participation|என் பங்கேற்பை ரத்து செய்
+Join activity|செயல்பாட்டில் சேர்
+You are registered|நீங்கள் பதிவு செய்துள்ளீர்கள்
+Status: Automatic|நிலை: தானியங்கி
+No activities for this filter.|இந்த வடிகட்டிக்கு செயல்பாடுகள் இல்லை.
+Lane clean-up drive|தெருச் சந்து தூய்மைப் பணி
+Collect litter and segregate waste in the market lane. Gloves and bags provided by organisers.|சந்தைத் தெருவில் குப்பைகளைச் சேகரித்து கழிவுகளைப் பிரிக்கவும். கையுறைகளும் பைகளும் ஏற்பாட்டாளர்களால் வழங்கப்படும்.
+Sapling planting morning|மரக்கன்று நடும் காலை
+Plant and tag native saplings along the park boundary.|பூங்கா எல்லையோரம் உள்ளூர் மரக்கன்றுகளை நட்டு அடையாளக் குறியிடவும்.
+Waste segregation awareness walk|கழிவுப் பிரித்தல் விழிப்புணர்வு நடைப்பயணம்
+Hand out leaflets and talk to residents about dry/wet waste segregation.|துண்டுப்பிரசுரங்களை வழங்கி, உலர்/ஈரக் கழிவுப் பிரிப்பு பற்றி குடியிருப்பாளர்களிடம் பேசவும்.
+Bus-stop and bench repainting|பேருந்து நிறுத்த, இருக்கைகள் மறுவண்ணம்
+Repaint and tidy bus shelters and benches with permission from the local office.|உள்ளூர் அலுவலக அனுமதியுடன் பேருந்து நிழற்குடைகளையும் இருக்கைகளையும் மறுவண்ணம் பூசி சீரமைக்கவும்.
+You joined ✔|நீங்கள் சேர்ந்துவிட்டீர்கள் ✔
+Participation cancelled|பங்கேற்பு ரத்து செய்யப்பட்டது
+Status updated|நிலை புதுப்பிக்கப்பட்டது
+Volunteer removed|தன்னார்வலர் நீக்கப்பட்டார்
+Fill title, date, location and description|தலைப்பு, தேதி, இடம், விவரத்தை நிரப்பவும்
+Volunteers needed must be 1 or more|தேவையான தன்னார்வலர்கள் 1 அல்லது அதற்கு மேல் இருக்க வேண்டும்
+Activity saved|செயல்பாடு சேமிக்கப்பட்டது
+Activity deleted|செயல்பாடு நீக்கப்பட்டது
+Analytics & Heatmap|பகுப்பாய்வு & வெப்ப வரைபடம்
+Problem heatmap (demo canvas map)|சிக்கல் வெப்ப வரைபடம் (டெமோ கேன்வாஸ் வரைபடம்)
+Brighter = more repeated issues. Plug in a Maps API for real tiles.|பிரகாசமாக = அதிகம் மீண்டும் வரும் சிக்கல்கள். உண்மையான வரைபடத்திற்கு Maps API-ஐ இணைக்கவும்.
+By category|வகை வாரியாக
+By status|நிலை வாரியாக
+By area|பகுதி வாரியாக
+Auto-assigned from category|வகையிலிருந்து தானாக ஒதுக்கப்பட்டது
+Auto-assigned from category; admin can change below|வகையிலிருந்து தானாக ஒதுக்கப்பட்டது; நிர்வாகி கீழே மாற்றலாம்
+Not escalated|உயர்மட்டத்திற்கு அனுப்பப்படவில்லை
+Not resolved yet|இன்னும் தீர்க்கப்படவில்லை
+Before & After|முன் & பின்
+Before|முன்
+After|பின்
+No photo submitted|புகைப்படம் சமர்ப்பிக்கப்படவில்லை
+Not uploaded yet|இன்னும் பதிவேற்றப்படவில்லை
+Is the problem really fixed?|சிக்கல் உண்மையிலேயே சரிசெய்யப்பட்டதா?
+Yes, verified|ஆம், சரிபார்க்கப்பட்டது
+Not fixed – reopen|சரிசெய்யப்படவில்லை – மீண்டும் திற
+Complete history (read-only)|முழு வரலாறு (படிக்க மட்டும்)
+Admin actions|நிர்வாகி நடவடிக்கைகள்
+Department|துறை
+After-repair photo (required to resolve)|பழுதுக்குப் பின் புகைப்படம் (தீர்க்க அவசியம்)
+Resolution details|தீர்வு விவரங்கள்
+Save after photo|பின் புகைப்படத்தைச் சேமி
+Back|பின்செல்
+Choose an after-repair photo|பழுதுக்குப் பின் புகைப்படத்தைத் தேர்ந்தெடுக்கவும்
+Saved|சேமிக்கப்பட்டது
+Upload the after-repair photo first|முதலில் பழுதுக்குப் பின் புகைப்படத்தைப் பதிவேற்றவும்
+Department updated|துறை புதுப்பிக்கப்பட்டது
+Only the complainant can verify|புகாரளித்தவர் மட்டுமே சரிபார்க்க முடியும்
+Please give a reason|ஒரு காரணத்தைத் தரவும்
+Why is it not fixed?|ஏன் சரிசெய்யப்படவில்லை?
+Human review: staff verify AI suggestions. Deadline and escalation rules run only while this app is open (checked every 30s) – there is no background server job.|மனித மதிப்பாய்வு: AI பரிந்துரைகளை ஊழியர்கள் சரிபார்க்கிறார்கள். காலக்கெடு, உயர்மட்ட அனுப்பீட்டு விதிகள் இந்தச் செயலி திறந்திருக்கும்போது மட்டுமே இயங்கும் (ஒவ்வொரு 30 வினாடிக்கும் சரிபார்க்கப்படும்) – பின்னணி சர்வர் பணி இல்லை.
+On track:|திட்டப்படி:
+Due soon:|விரைவில் முடிவு:
+Overdue:|தாமதம்:
+Escalated open:|உயர்மட்டத்திற்கு அனுப்பப்பட்ட திறந்தவை:
+Pending:|நிலுவையில்:
+Verified:|சரிபார்க்கப்பட்டது:
+Reopened:|மீண்டும் திறக்கப்பட்டது:
+records|பதிவுகள்
+Open audit log|தணிக்கைப் பதிவைத் திற
+High-impact complaints (score 50+)|அதிக தாக்கமுள்ள புகார்கள் (மதிப்பெண் 50+)
+Rule-based impact score, highest first.|விதி அடிப்படையிலான தாக்க மதிப்பெண், அதிகமானது முதலில்.
+See the rules|விதிகளைப் பார்க்க
+None right now.|தற்போது எதுவும் இல்லை.
+Overdue complaints|தாமதமான புகார்கள்
+None 🎉|எதுவும் இல்லை 🎉
+Deadline & escalation rules|காலக்கெடு & உயர்மட்ட அனுப்பீட்டு விதிகள்
+Deadline hours:|காலக்கெடு மணிநேரம்:
+Warn at % left|மீதமுள்ள % இல் எச்சரி
+h overdue →|மணி தாமதம் →
+Save rules|விதிகளைச் சேமி
+Applies to new complaints and escalation checks; existing deadlines are unchanged.|புதிய புகார்களுக்கும் உயர்மட்ட சரிபார்ப்புகளுக்கும் பொருந்தும்; ஏற்கனவே உள்ள காலக்கெடுக்கள் மாறாது.
+All complaints|அனைத்து புகார்கள்
+All statuses|அனைத்து நிலைகள்
+ID|அடையாள எண்
+Issue|சிக்கல்
+Priority|முன்னுரிமை
+Deadline|காலக்கெடு
+Status|நிலை
+Reset demo data|டெமோ தரவை மீட்டமை
+Reset ALL demo data including audit log?|தணிக்கைப் பதிவு உட்பட அனைத்து டெமோ தரவையும் மீட்டமைக்கவா?
+Enter valid numbers|சரியான எண்களை உள்ளிடவும்
+Rules saved|விதிகள் சேமிக்கப்பட்டன
+Append-only: this app has no edit or delete option for audit records. In Supabase mode this must also be enforced with row-level security (not yet implemented here).|சேர்க்க மட்டும்: தணிக்கைப் பதிவுகளைத் திருத்தவோ நீக்கவோ இந்தச் செயலியில் வசதி இல்லை. Supabase முறையில் இதை row-level security மூலமும் உறுதிப்படுத்த வேண்டும் (இங்கு இன்னும் செயல்படுத்தப்படவில்லை).
+Time|நேரம்
+Complaint|புகார்
+By|செய்தவர்
+Action|செயல்
+Details|விவரங்கள்
+Complaint created|புகார் உருவாக்கப்பட்டது
+Department changed|துறை மாற்றப்பட்டது
+After-repair photo / resolution note saved|பழுதுக்குப் பின் புகைப்படம் / தீர்வுக் குறிப்பு சேமிக்கப்பட்டது
+Rules updated|விதிகள் புதுப்பிக்கப்பட்டன
+Impact score calculated|தாக்க மதிப்பெண் கணக்கிடப்பட்டது
+Seasonal alert added|பருவகால எச்சரிக்கை சேர்க்கப்பட்டது
+Seasonal alert edited|பருவகால எச்சரிக்கை திருத்தப்பட்டது
+Seasonal alert deleted|பருவகால எச்சரிக்கை நீக்கப்பட்டது
+Volunteer activity created|தன்னார்வலர் செயல்பாடு உருவாக்கப்பட்டது
+Volunteer activity edited|தன்னார்வலர் செயல்பாடு திருத்தப்பட்டது
+Volunteer activity deleted|தன்னார்வலர் செயல்பாடு நீக்கப்பட்டது
+In-app notifications|செயலிக்குள் அறிவிப்புகள்
+(Demo: stored in this browser, not SMS/push)|(டெமோ: இந்த உலாவியில் சேமிக்கப்படும்; SMS/புஷ் அல்ல)
+No notifications yet.|இன்னும் அறிவிப்புகள் இல்லை.
+Pipe burst near bus stop|பேருந்து நிறுத்தம் அருகே குழாய் உடைப்பு
+Water is leaking from main pipe and flooding the road|பிரதான குழாயிலிருந்து தண்ணீர் கசிந்து சாலையில் வெள்ளமாக ஓடுகிறது
+Garbage not collected for 4 days|4 நாட்களாக குப்பை அகற்றப்படவில்லை
+Overflowing dustbin near market, bad smell|சந்தை அருகே குப்பைத்தொட்டி நிரம்பி வழிகிறது, துர்நாற்றம்
+Large pothole on main road|பிரதான சாலையில் பெரிய குழி
+Dangerous for two-wheelers, senior citizens fear crossing|இருசக்கர வாகனங்களுக்கு ஆபத்து, மூத்த குடிமக்கள் கடக்க அஞ்சுகின்றனர்
+Streetlight not working|தெருவிளக்கு எரியவில்லை
+Whole lane dark at night, shopkeepers worried|இரவில் தெரு முழுவதும் இருட்டு, கடைக்காரர்கள் கவலை
+Drain overflow|வடிகால் நிரம்பி வழிதல்
+Sewage on the street near shops|கடைகள் அருகே தெருவில் கழிவுநீர்
+Another pothole near signal|சிக்னல் அருகே மற்றொரு குழி
+Road cracked after rain|மழைக்குப் பிறகு சாலையில் விரிசல்
+Garbage heap beside park|பூங்கா அருகே குப்பைக் குவியல்
+Waste thrown beside children's park|குழந்தைகள் பூங்கா அருகே கழிவு வீசப்பட்டுள்ளது
+Water leakage in lane 4|4-ஆம் தெருவில் தண்ணீர் கசிவு
+Tap line leaking for two days|இரண்டு நாட்களாக குழாய் இணைப்பு கசிகிறது`;
+const TMT=`Pending|நிலுவையில்
+Assigned|ஒதுக்கப்பட்டது
+In Progress|நடைபெறுகிறது
+Resolved|தீர்க்கப்பட்டது
+Reopened|மீண்டும் திறக்கப்பட்டது
+Verified|சரிபார்க்கப்பட்டது
+Verification Pending|சரிபார்ப்பு நிலுவையில்
+Open|திறந்துள்ளது
+Full|நிரம்பியது
+Completed|முடிந்தது
+Cancelled|ரத்து செய்யப்பட்டது
+Automatic|தானியங்கி
+Critical|மிக முக்கியம்
+High|அதிகம்
+Medium|நடுத்தரம்
+Low|குறைவு
+Water Leakage|தண்ணீர் கசிவு
+Garbage Overflow|குப்பை நிரம்பி வழிதல்
+Damaged Road|சேதமடைந்த சாலை
+Broken Streetlight|பழுதடைந்த தெருவிளக்கு
+Sanitation / Drainage|சுகாதாரம் / வடிகால்
+Other|மற்றவை
+Water Supply Department|குடிநீர் வழங்கல் துறை
+Sanitation Department|சுகாதாரத் துறை
+Road Maintenance Department|சாலை பராமரிப்புத் துறை
+Electricity Department|மின்சாரத் துறை
+Drainage Department|வடிகால் துறை
+General Administration Department|பொது நிர்வாகத் துறை
+T. Nagar|தி. நகர்
+Adyar|அடையாறு
+Anna Nagar|அண்ணா நகர்
+Velachery|வேளச்சேரி
+Tambaram|தாம்பரம்
+Guindy|கிண்டி
+Zonal Officer|மண்டல அதிகாரி
+Department Head|துறைத் தலைவர்
+Commissioner|ஆணையர்
+Monsoon|பருவமழை
+Summer|கோடை
+Winter|குளிர்காலம்
+Neighbourhood cleaning|அக்கம்பக்கத் தூய்மைப் பணி
+Tree planting|மரம் நடுதல்
+Awareness campaign|விழிப்புணர்வு பிரச்சாரம்
+Public-area maintenance|பொது இடப் பராமரிப்பு
+Student|மாணவர்
+Resident|குடியிருப்பாளர்
+Worker|தொழிலாளர்
+Shopkeeper|கடைக்காரர்
+Senior citizen|மூத்த குடிமகன்
+General public|பொதுமக்கள்
+1–5 people|1–5 நபர்கள்
+6–20 people|6–20 நபர்கள்
+21–100 people|21–100 நபர்கள்
+101–500 people|101–500 நபர்கள்
+More than 500 people|500-க்கும் மேற்பட்டோர்
+Minor|சிறிய
+Moderate|மிதமான
+Serious|தீவிரமான
+Severe|மிகக் கடுமையான
+No safety risk|பாதுகாப்பு அபாயம் இல்லை
+Inconvenience only|சிரமம் மட்டுமே
+Possible injury / health risk|காயம் / சுகாதார அபாயம் இருக்கலாம்
+Immediate danger|உடனடி ஆபத்து
+under 1 day|1 நாளுக்குள்
+1–2 days|1–2 நாட்கள்
+3–6 days|3–6 நாட்கள்
+7–13 days|7–13 நாட்கள்
+14–29 days|14–29 நாட்கள்
+30+ days|30+ நாட்கள்
+people affected|பாதிக்கப்பட்டோர்
+severity|தீவிரம்
+duration|கால அளவு
+public safety|பொதுப் பாதுகாப்பு
+possible duplicate(s)|சாத்தியமான நகல்(கள்)
+(read-only)|(படிக்க மட்டும்)
+(admin)|(நிர்வாகி)
+(user)|(பயனர்)
+(photo)|(புகைப்படம்)
+System (sample data)|அமைப்பு (மாதிரித் தரவு)
+System (category rule)|அமைப்பு (வகை விதி)
+System (rule check while app is open)|அமைப்பு (செயலி திறந்திருக்கும்போது விதிச் சரிபார்ப்பு)
+System (impact rules)|அமைப்பு (தாக்க விதிகள்)
+System|அமைப்பு
+CONFIG|அமைப்பு
+January|ஜனவரி
+February|பிப்ரவரி
+March|மார்ச்
+April|ஏப்ரல்
+May|மே
+June|ஜூன்
+July|ஜூலை
+August|ஆகஸ்ட்
+September|செப்டம்பர்
+October|அக்டோபர்
+November|நவம்பர்
+December|டிசம்பர்
+Jan|ஜன
+Feb|பிப்
+Mar|மார்
+Apr|ஏப்
+Jun|ஜூன்
+Jul|ஜூலை
+Aug|ஆக
+Sep|செப்
+Oct|அக்
+Nov|நவ்
+Dec|டிச`;
+const pd=s=>{const o={};s.split("\n").forEach(l=>{const i=l.indexOf("|");if(i>0)o[l.slice(0,i)]=l.slice(i+1)});return o},EX=pd(EXT),TM=pd(TMT);
+const TMRE=new RegExp("(^|[^A-Za-z])("+Object.keys(TM).sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")).join("|")+")(?![A-Za-z])","g");
+const dur=s=>s.replace(/(\d+)d/g,"$1நா").replace(/(\d+)h/g,"$1ம").replace(/(\d+)m/g,"$1நி").replace(/(\d+)s/g,"$1வி");
+const PAT=[[/^Hello, (.+)$/,"வணக்கம், $1"],[/^Welcome, (.+)$/,"வரவேற்கிறோம், $1"],[/^Submitted ✔ (.+)$/,"சமர்ப்பிக்கப்பட்டது ✔ $1"],
+[/^Overdue by (.+)$/,(_,d)=>"தாமதம்: "+dur(d)],[/^Due soon: (.+) left$/,(_,d)=>"விரைவில் முடிவு: "+dur(d)+" மீதம்"],[/^((?:\d+[dhms] ?)+) left$/,(_,d)=>dur(d.trim())+" மீதம்"],
+[/^Due: (.+)$/,"கடைசி நாள்: $1"],[/^Impact (\d+)\/100 · (\w+)$/,"தாக்கம் $1/100 · $2"],[/^(\w+) impact$/,"$1 தாக்கம்"],[/^(\w+) risk$/,"$1 அபாயம்"],
+[/^Level (\d+)$/,"நிலை $1"],[/^Level (\d+): after$/,"நிலை $1: தாமதத்திற்குப் பிறகு"],[/^L(\d+)$/,"நிலை $1"],[/^\((\d+)% confidence\)$/,"($1% நம்பகத்தன்மை)"],
+[/^reopened (\d+)×$/,"$1× மீண்டும் திறக்கப்பட்டது"],[/^Resolution: (.*)$/,"தீர்வு: $1"],[/^Status → (.+)$/,"நிலை → $1"],
+[/^Score (\d+) = ([\d +]+)\. Biggest drivers: (.+)\.$/,"மதிப்பெண் $1 = $2. முக்கிய காரணிகள்: $3."],[/^(.+) \((\d+) d\)$/,"$1 ($2 நாள்)"],
+[/^Active this month \((.+)\)$/,"இந்த மாதம் நடப்பில் ($1)"],[/^Starts (.+) – start preparing now$/,"$1 மாதத்தில் தொடங்கும் – இப்போதே தயாராகுங்கள்"],
+[/^(\w+): risks & preparation tips$/,"$1: அபாயங்களும் தயார்நிலை குறிப்புகளும்"],[/^Coming next month \((.+)\):$/,"அடுத்த மாதம் வருவது ($1):"],
+[/^(.+) – prepare now\.$/,(_,l)=>l.split(", ").map(x=>tx(x)).join(", ")+" – இப்போதே தயாராகுங்கள்."],
+[/^Delete alert "(.+)"\?$/,(_,t)=>"\""+tx(t)+"\" எச்சரிக்கையை நீக்கவா?"],[/^Cancel your participation in "(.+)"\?$/,(_,t)=>"\""+tx(t)+"\" செயல்பாட்டில் உங்கள் பங்கேற்பை ரத்து செய்யவா?"],
+[/^Delete "(.+)" and its (\d+) registrations\?$/,(_,t,n)=>"\""+tx(t)+"\" மற்றும் அதன் "+n+" பதிவுகளை நீக்கவா?"],[/^Remove (.+)\?$/,"$1-ஐ நீக்கவா?"],
+[/^This activity is (.+)$/,"இந்தச் செயல்பாடு: $1"],[/^Cannot go below the (\d+) registered volunteers$/,"பதிவு செய்த $1 தன்னார்வலர்களுக்குக் கீழ் குறைக்க முடியாது"],
+[/^New complaint (\S+) submitted \((.+)\)$/,"புதிய புகார் $1 சமர்ப்பிக்கப்பட்டது ($2)"],[/^(.+): new complaint (\S+) \((.+)\)$/,"$1: புதிய புகார் $2 ($3)"],
+[/^(\S+) escalated to (.+) \(Level (\d+)\)$/,"புகார் $1 உயர்மட்டத்திற்கு அனுப்பப்பட்டது: $2 (நிலை $3)"],[/^(\S+) resolved – please verify the fix$/,"$1 தீர்க்கப்பட்டது – தயவுசெய்து சரிசெய்ததைச் சரிபார்க்கவும்"],
+[/^(\S+) is now "(.+)"$/,"$1 இப்போது \"$2\" நிலையில் உள்ளது"],[/^(.+): complaint (\S+) assigned$/,"$1: புகார் $2 ஒதுக்கப்பட்டது"],[/^(\S+) reopened by citizen: (.*)$/,"$1 குடிமகனால் மீண்டும் திறக்கப்பட்டது: $2"],
+[/^(\w+)-impact complaint (\S+): (\d+)\/100$/,"$1 தாக்கப் புகார் $2: $3/100"],[/^You joined: (.+)$/,"நீங்கள் சேர்ந்தீர்கள்: $1"],[/^(.+) joined: (.+)$/,"$1 சேர்ந்தார்: $2"],
+[/^You cancelled: (.+)$/,"நீங்கள் ரத்து செய்தீர்கள்: $1"],[/^(.+) cancelled: (.+)$/,"$1 ரத்து செய்தார்: $2"],[/^You were removed from: (.+)$/,"நீங்கள் நீக்கப்பட்டீர்கள்: $1"],
+[/^Priority (\w+) • deadline (.+)$/,"முன்னுரிமை $1 • காலக்கெடு $2"],[/^Auto-assigned to (.+)$/,"தானாக ஒதுக்கப்பட்டது: $1"],[/^Category: (.+)$/,"வகை: $1"],
+[/^Citizen verification: (.+)$/,"குடிமகன் சரிபார்ப்பு: $1"],[/^Escalated to Level (\d+)$/,"நிலை $1-க்கு உயர்மட்டத்திற்கு அனுப்பப்பட்டது"],[/^(.+) – deadline missed$/,"$1 – காலக்கெடு தவறியது"],
+[/^(\d+)\/100 \((\w+)\) – rule-based$/,"$1/100 ($2) – விதி அடிப்படையிலானது"],[/^Volunteer activity status → (.+)$/,"தன்னார்வலர் செயல்பாட்டு நிலை → $1"],
+[/^(.+) \((\d+)\)$/,(_,n,c)=>tx(n)+" ("+c+")"]];
+function tx(s){if(lang!=="ta"||typeof s!=="string"||!/[A-Za-z]/.test(s))return s;const m=s.match(/^([^A-Za-z0-9(]*)([\s\S]*?)(\s*)$/),core=m[2];let r=EX[core];
+if(r===undefined)for(const p of PAT){if(p[0].test(core)){r=core.replace(p[0],p[1]);break}}
+if(r===undefined)r=core;return m[1]+r.replace(TMRE,(a,p,w)=>p+TM[w])+m[3]}
+const trSkip=el=>!el||!!(el.closest&&el.closest("[data-notr],script,style,textarea"));
+function trNode(n){const v=n.nodeValue;let src=v;if(n._ta!==undefined&&(v===n._ta||v===n._en))src=n._en;n._en=src;const p=n.parentNode;
+if(lang==="ta"&&p&&p.tagName==="OPTION"&&!p.hasAttribute("value"))p.setAttribute("value",src);const o=lang==="ta"?tx(src):src;n._ta=o;if(o!==v)n.nodeValue=o}
+function trAttrs(el){const st=el._ea||(el._ea={});["placeholder","title","aria-label"].forEach(a=>{if(!el.hasAttribute(a))return;const v=el.getAttribute(a);let src=v;if(st[a]&&(v===st[a].ta||v===st[a].en))src=st[a].en;const o=lang==="ta"?tx(src):src;st[a]={en:src,ta:o};if(o!==v)el.setAttribute(a,o)})}
+function trEl(root){if(!root)return;if(root.nodeType===3){if(!trSkip(root.parentNode))trNode(root);return}if(root.nodeType!==1)return;
+const w=document.createTreeWalker(root,5);let n=root;do{if(n.nodeType===1){if(!trSkip(n))trAttrs(n)}else if(!trSkip(n.parentNode))trNode(n)}while(n=w.nextNode())}
+if(typeof MutationObserver!=="undefined")new MutationObserver(ms=>{if(lang==="ta")ms.forEach(m=>m.addedNodes.forEach(n=>trEl(n)))}).observe(document.body,{childList:true,subtree:true});
+{const _cf=window.confirm.bind(window),_pr=window.prompt.bind(window);window.confirm=m=>_cf(tx(m));window.prompt=(m,d)=>_pr(tx(m),d)}
+function langUI(){document.documentElement.lang=lang==="ta"?"ta":"en";document.title=lang==="ta"?"LifeFix AI – அடையாளம் • புகார் • தீர்வு":"LifeFix AI – Identify • Report • Resolve";
+[["#lEn","en"],["#lTa","ta"]].forEach(x=>{const b=$(x[0]);b.classList.toggle("on",lang===x[1]);b.setAttribute("aria-pressed",String(lang===x[1]))})}
+function setLang(l){lang=l||(lang==="en"?"ta":"en");LS("lf_lang",lang);langUI();const y=window.scrollY;$("#notif").hidden=true;nav();route();trEl(document.body);window.scrollTo(0,y)}
+migrate();checkEsc();
+setInterval(()=>document.querySelectorAll("[data-dl]").forEach(e=>{const c=C.find(x=>x.id===e.dataset.dl);if(c){e.textContent=dlTxt(c);e.className="badge dl-"+dlState(c)}}),1000);
+setInterval(()=>{if(checkEsc()&&/#\/(dash|admin)$/.test(location.hash))route()},30000);
+window.addEventListener("hashchange",route);langUI();bell();route();trEl(document.body);
+</script></body></html>
